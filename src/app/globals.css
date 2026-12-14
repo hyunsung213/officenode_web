@@ -1,0 +1,129 @@
+@import "tailwindcss";
+
+:root {
+  --paper: #f7f6f2;
+  --paper-elevated: #ffffff;
+  --paper-muted: #efede6;
+  --border-warm: #e4e0d5;
+  --border-strong: #cfc9ba;
+
+  --ink: #14171a;
+  --ink-secondary: #4c5560;
+  --ink-muted: #707985;
+
+  --carbon: #0e1113;
+  --carbon-surface: #161b1e;
+  --carbon-elevated: #1d2328;
+  --carbon-border: #283037;
+  --carbon-text: #f3f2ed;
+  --carbon-muted: #98a2ad;
+
+  --teal: #0f5e56;
+  --teal-dark: #0a4640;
+  --teal-soft: #e6f2f0;
+  --teal-bright: #34b8a6;
+
+  --amber: #f5c451;
+  --amber-highlight: #fef08a;
+  --amber-deep: #92600a;
+
+  --vermilion: #d9483b;
+  --vermilion-soft: #fdecea;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-elevated: var(--paper-elevated);
+  --color-paper-muted: var(--paper-muted);
+  --color-border-warm: var(--border-warm);
+  --color-ink: var(--ink);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-muted: var(--ink-muted);
+  --color-carbon: var(--carbon);
+  --color-carbon-surface: var(--carbon-surface);
+  --color-carbon-elevated: var(--carbon-elevated);
+  --color-carbon-border: var(--carbon-border);
+  --color-teal: var(--teal);
+  --color-teal-dark: var(--teal-dark);
+  --color-teal-soft: var(--teal-soft);
+  --color-teal-bright: var(--teal-bright);
+  --color-amber: var(--amber);
+  --color-amber-highlight: var(--amber-highlight);
+  --color-vermilion: var(--vermilion);
+  --font-sans: "Pretendard Variable", "Pretendard", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-display: "Plus Jakarta Sans", "Pretendard Variable", "Pretendard", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--paper);
+  color: var(--ink);
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--paper);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+/* Architectural paper dot grid */
+.bg-architectural-grid {
+  background-color: var(--paper);
+  background-image: radial-gradient(rgba(20, 23, 26, 0.085) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Deep carbon fine technical mesh */
+.bg-carbon-grid {
+  background-color: var(--carbon);
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* Signature OfficeNode evidence highlighter mark */
+.evidence-mark {
+  background: linear-gradient(180deg, transparent 52%, rgba(245, 196, 81, 0.58) 52%, rgba(245, 196, 81, 0.58) 92%, transparent 92%);
+  padding: 0 0.14em;
+  border-radius: 2px;
+}
+
+.source-highlight {
+  background-color: var(--amber-highlight);
+  color: #14171a;
+  padding: 0.06em 0.24em;
+  border-radius: 3px;
+  font-weight: 600;
+  box-shadow: inset 0 -1px 0 rgba(146, 96, 10, 0.25);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom subtle scrollbars for interactive simulator panels */
+.custom-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.custom-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scroll::-webkit-scrollbar-thumb {
+  background: rgba(20, 23, 26, 0.16);
+  border-radius: 9999px;
+}
+.custom-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(20, 23, 26, 0.28);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
