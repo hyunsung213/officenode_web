@@ -1,5 +1,6 @@
 import Navbar from "@/components/Navbar";
 import HanokStory from "@/components/HanokStory";
+import { SpecsSection, ValueGrid } from "@/components/ProductSections";
 import FluidSchedulerDemo from "@/components/FluidSchedulerDemo";
 import LiveProductSimulator from "@/components/LiveProductSimulator";
 import FaqContactSection from "@/components/FaqContactSection";
@@ -11,8 +12,10 @@ export default function HomePage() {
       <Navbar />
       <main>
         <HanokStory />
+        <ValueGrid />
         <FluidSchedulerDemo />
         <LiveProductSimulator />
+        <SpecsSection />
         <FaqContactSection />
       </main>
       <Footer />

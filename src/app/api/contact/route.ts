@@ -40,7 +40,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const subject = `[anchaeai 파일럿·시연 문의] ${company || name} (${teamSize})`;
+    const subject = `[AnchaeAI 파일럿·시연 문의] ${company || name} (${teamSize})`;
     const summaryText = [
       `담당자: ${name}`,
       `회사/소속: ${company || "(미입력)"}`,

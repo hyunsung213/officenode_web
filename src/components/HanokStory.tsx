@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { ArrowRight, Check, FileText, LockKeyhole } from "lucide-react";
 import { STORY_INTRO, STORY_STEPS } from "@/data/siteData";
 import HanokScene from "./HanokScene";
+import { LogoMark, Logotype } from "./Brand";
 import { createOffice } from "./officeWalkers";
 import styles from "./HanokStory.module.css";
 
@@ -12,7 +13,7 @@ type Region = [number, number, number, number]; // 무대 비율 x0, y0, x1, y1
 
 const GROUND = 880;
 const NARROW = "(max-width: 760px), (max-width: 1000px) and (orientation: portrait)";
-const STEP_AT = [0.24, 0.45, 0.63, 0.81]; // 각 단계가 시작되는 진행률
+const STEP_AT = [0.25, 0.45, 0.63, 0.81]; // 각 단계가 시작되는 진행률
 const STEP_CENTER = [0.34, 0.54, 0.72, 0.92];
 
 const INTRO: Rect = [0, 436, 1000, 484];
@@ -27,9 +28,10 @@ const CAMERA: [number, Rect, "intro" | "plan"][] = [
   [0.68, ASK, "plan"], [0.77, ASK, "plan"],
   [0.86, WHOLE, "plan"], [1, WHOLE, "plan"],
 ];
-const REGIONS: Record<"wide" | "narrow", Record<"intro" | "plan", Region>> = {
-  wide: { intro: [0.02, 0.41, 0.98, 0.95], plan: [0.4, 0.1, 0.985, 0.985] },
-  narrow: { intro: [-0.06, 0.42, 1.06, 0.89], plan: [0.02, 0.085, 0.98, 0.56] },
+// 첫 화면에서 한옥 정면이 놓이는 무대 영역(비율). 평면도 영역은 제품 창 본문을 재서 정한다.
+const INTRO_REGION: Record<"wide" | "narrow", Region> = {
+  wide: [0.02, 0.41, 0.98, 0.95],
+  narrow: [-0.06, 0.42, 1.06, 0.89],
 };
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
@@ -70,7 +72,7 @@ export default function HanokStory() {
     const hudCount = stage.querySelector<HTMLElement>("[data-hud-idle]")!;
     const intro = stage.querySelector<HTMLElement>("[data-intro]")!;
     const articles = Array.from(stage.querySelectorAll<HTMLElement>("article"));
-    const stepsBox = articles[0].parentElement!;
+    const body = stage.querySelector<HTMLElement>("[data-window-body]")!;
     const ticks = Array.from(stage.querySelectorAll<HTMLElement>("[data-tick]"));
     const motionQuery = matchMedia("(prefers-reduced-motion: reduce)");
     const narrowQuery = matchMedia(NARROW);
@@ -80,7 +82,8 @@ export default function HanokStory() {
 
     let reduced = motionQuery.matches;
     let layout: "wide" | "narrow" = narrowQuery.matches ? "narrow" : "wide";
-    let regions = REGIONS[layout];
+    let regions: Record<"intro" | "plan", Region> = { intro: INTRO_REGION[layout], plan: [0.4, 0.1, 0.98, 0.98] };
+    let clipTo = [0, 0, 0, 0]; // 제품 창 본문까지 줄어드는 SVG 잘라내기 (top right bottom left)
     let W = stage.clientWidth;
     let H = stage.clientHeight;
     let progress = -1;
@@ -93,11 +96,6 @@ export default function HanokStory() {
     let raf = 0;
     let last = 0;
     let inView = false;
-
-    // 판넬 높이를 지금 단계의 글 높이에 맞춘다 (단계가 바뀔 때와 크기가 바뀔 때만 측정)
-    const fitPanel = () => {
-      if (step > 0) stepsBox.style.height = articles[step - 1].offsetHeight + "px";
-    };
 
     const target = () => {
       const box = section.getBoundingClientRect();
@@ -151,6 +149,9 @@ export default function HanokStory() {
       plan.setAttribute("opacity", String(smooth(0.05, 0.45, tp)));
       plan.setAttribute("visibility", tp < 0.02 ? "hidden" : "visible");
       svg.setAttribute("viewBox", camera(p));
+      // 평면도가 제품 창 본문에 내려앉으면 SVG를 그 본문 밖으로는 그리지 않는다 (정면도 잔상도 함께 차단)
+      const c = reduced ? snap : smooth(0.08, 0.27, p);
+      svg.style.clipPath = c <= 0 ? "none" : `inset(${clipTo.map((v) => (v * c).toFixed(1) + "px").join(" ")} round 0 0 ${(15 * c).toFixed(1)}px ${(15 * c).toFixed(1)}px)`;
 
       const next = STEP_AT.filter((at) => p >= at).length;
       if (next !== step) {
@@ -165,7 +166,6 @@ export default function HanokStory() {
           if (i + 1 === step) t.setAttribute("aria-current", "step");
           else t.removeAttribute("aria-current");
         });
-        fitPanel();
       }
     }
 
@@ -231,14 +231,19 @@ export default function HanokStory() {
       layout = narrowQuery.matches ? "narrow" : "wide";
       W = stage.clientWidth;
       H = stage.clientHeight;
-      // 첫 화면 한옥은 제목 글 아래에서 시작한다 (낮은 화면에서 지붕과 글이 겹치지 않게)
-      const lead = intro.querySelector("p:nth-of-type(2)") as HTMLElement;
-      const [x0, y0, x1, y1] = REGIONS[layout].intro;
-      regions = { ...REGIONS[layout], intro: [x0, Math.max(y0, (lead.offsetTop + lead.offsetHeight + 12) / H), x1, y1] };
+      // 첫 화면 한옥은 제목·버튼 아래에서 시작한다 (낮은 화면에서 지붕과 글이 겹치지 않게)
+      const end = intro.querySelector<HTMLElement>("[data-hero-end]")!;
+      const [x0, y0, x1, y1] = INTRO_REGION[layout];
+      const s = stage.getBoundingClientRect();
+      const b = body.getBoundingClientRect();
+      regions = {
+        intro: [x0, Math.max(y0, (end.offsetTop + end.offsetHeight + 20) / H), x1, y1],
+        plan: [(b.left - s.left) / W, (b.top - s.top) / H, (b.right - s.left) / W, (b.bottom - s.top) / H],
+      };
+      clipTo = [b.top - s.top, s.right - b.right, s.bottom - b.bottom, b.left - s.left];
       drawn = -1;
       progress = -1;
       if (!raf) draw(target());
-      fitPanel();
     };
     const resize = new ResizeObserver(redraw);
     resize.observe(stage);
@@ -272,94 +277,107 @@ export default function HanokStory() {
         </svg>
 
         <div className={styles.intro} data-intro>
-          <p className={styles.slogan}>{STORY_INTRO.slogan}</p>
-          <h1 id="story-title" className={styles.title}>
-            <span className={styles.titleKo}>{STORY_INTRO.name}</span>
-            <span className={styles.titleEn}>{STORY_INTRO.latin}</span>
+          <Logotype size={26} />
+          <h1 id="story-title" className={styles.heroTitle}>
+            <span className={styles.display}>{STORY_INTRO.name}</span>
+            <span className={styles.slogan}>{STORY_INTRO.slogan}</span>
           </h1>
-          <p className={styles.lead}>{lines(STORY_INTRO.lead)}</p>
-          <p className={styles.hint} aria-hidden="true">{STORY_INTRO.hint}<span /></p>
+          <p className={styles.heroLead}>{lines(STORY_INTRO.lead)}</p>
+          <div className={styles.heroCtas} data-hero-end>
+            <a className="btn btn-primary btn-lg" href="#contact">도입 문의 <ArrowRight size={17} /></a>
+            <a className="btn btn-ghost btn-lg" href="#simulator">직접 체험하기</a>
+          </div>
+          <p className={styles.hint} aria-hidden="true"><span />{STORY_INTRO.hint}</p>
         </div>
 
-        <div className={styles.hud} aria-live="polite">
-          <span className={styles.chip}><i className={styles.dot} /><span>유휴 PC <b className="num" data-hud-idle>0</b>/12 · 작업 중</span></span>
-          <span className={styles.chip}><span>추가 서버 <b className="num">0</b>대</span></span>
-          <span className={styles.chip + " " + styles.legend}><i className={styles.swatchBusy} />사용 중<i className={styles.swatchIdle} />자리 비움 · 작업 중</span>
-        </div>
+        <div className={styles.layout}>
+          <div className={"wrap " + styles.grid}>
+            <div
+              className={styles.text}
+              onFocus={(event) => {
+                // 키보드로 단계 글에 들어오면 그 단계가 보이는 위치로 스크롤
+                const article = (event.target as Element).closest("article");
+                const i = article ? Array.from(article.parentElement!.children).indexOf(article) : 0;
+                const now = root.current?.firstElementChild?.getAttribute("data-step");
+                if (now !== String(i + 1) && (article || now === "0")) goTo(i);
+              }}
+            >
+              <ol className={styles.ticks} aria-label="이야기 단계">
+                {STORY_STEPS.map((s, i) => (
+                  <li key={s.id}>
+                    <button type="button" data-tick="" data-state="next" onClick={() => goTo(i)} aria-label={`${i + 1}단계: ${s.tick}`}>
+                      <span><b className="num">{String(i + 1).padStart(2, "0")}</b>{s.tick}</span>
+                      <span className={styles.tickBar} />
+                    </button>
+                  </li>
+                ))}
+              </ol>
+              <div className={styles.steps}>
+                {STORY_STEPS.map((s, i) => (
+                  <article key={s.id} data-active="false" aria-labelledby={`story-${s.id}`}>
+                    <p className={styles.kicker}><span className="num">{String(i + 1).padStart(2, "0")}</span>{s.kicker}</p>
+                    <h2 id={`story-${s.id}`} className={styles.stepTitle}>{lines(s.title)}</h2>
+                    <p className={styles.body}>{s.body}</p>
+                    {s.formats && (
+                      <div className={styles.formats}>
+                        <p>{s.formatsNote}</p>
+                        <ul>{s.formats.map((f) => <li key={f}>{f}</li>)}</ul>
+                      </div>
+                    )}
+                    {s.stats && (
+                      <>
+                        <dl className={styles.stats}>
+                          {s.stats.map((stat) => (
+                            <div key={stat.label}><dt>{stat.label}</dt><dd className="num">{stat.value}</dd></div>
+                          ))}
+                        </dl>
+                        <p className={styles.note}>{s.note}</p>
+                      </>
+                    )}
+                    {s.checks && (
+                      <div className={styles.checks}>
+                        <p>{s.asker}</p>
+                        <ul>
+                          {s.checks.map((c) => (
+                            <li key={c.label} data-allowed={c.allowed}>
+                              {c.allowed ? <Check size={16} /> : <LockKeyhole size={14} />}
+                              <span>{c.label}</span>
+                              <b>{c.allowed ? "근거로 사용" : "제외"}</b>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                    {s.source && (
+                      <>
+                        <figure className={styles.source}>
+                          <figcaption><FileText size={15} />{s.source.file}<span>{s.source.location}</span></figcaption>
+                          <blockquote><mark>{s.source.quote}</mark></blockquote>
+                        </figure>
+                        <div className={styles.ctas}>
+                          <a className="btn btn-primary" href="#simulator">직접 체험하기 <ArrowRight size={17} /></a>
+                          <a className="btn btn-ghost" href="#contact">도입 문의</a>
+                        </div>
+                      </>
+                    )}
+                  </article>
+                ))}
+              </div>
+            </div>
 
-        <div
-          className={styles.panel}
-          onFocus={(event) => {
-            // 키보드로 판넬 안에 들어오면 그 단계가 보이는 위치로 스크롤
-            const article = (event.target as Element).closest("article");
-            const i = article ? Array.from(article.parentElement!.children).indexOf(article) : 0;
-            if (root.current?.firstElementChild?.getAttribute("data-step") !== String(i + 1) && (article || root.current?.firstElementChild?.getAttribute("data-step") === "0")) goTo(i);
-          }}
-        >
-          <ol className={styles.ticks} aria-label="이야기 단계">
-            {STORY_STEPS.map((s, i) => (
-              <li key={s.id}>
-                <button type="button" data-tick="" data-state="next" onClick={() => goTo(i)} aria-label={`${i + 1}단계: ${s.tick}`}>
-                  <span className="num">{String(i + 1).padStart(2, "0")}</span>
-                  <span className={styles.tickBar} />
-                </button>
-              </li>
-            ))}
-          </ol>
-          <div className={styles.steps}>
-            {STORY_STEPS.map((s, i) => (
-              <article
-                key={s.id}
-                data-active="false"
-                aria-labelledby={`story-${s.id}`}
-              >
-                <p className={styles.kicker}><span className="num">{String(i + 1).padStart(2, "0")}</span>{s.kicker}</p>
-                <h2 id={`story-${s.id}`} className={styles.stepTitle}>{lines(s.title)}</h2>
-                <p className={styles.body}>{s.body}</p>
-                {s.formats && (
-                  <div className={styles.formats}>
-                    <p>{s.formatsNote}</p>
-                    <ul>{s.formats.map((f) => <li key={f}>{f}</li>)}</ul>
+            <div className={styles.windowCol}>
+              <div className={styles.window}>
+                <div className={styles.bar}>
+                  <span className={styles.barTitle}><LogoMark size={15} />AnchaeAI · 사무실 현황</span>
+                  <div className={styles.hud} aria-live="polite">
+                    <span className={styles.chip}><i className={styles.dot} /><span>유휴 PC <b className="num" data-hud-idle>0</b>/12 · 작업 중</span></span>
+                    <span className={styles.chip}><span>추가 서버 <b className="num">0</b>대</span></span>
+                    <span className={styles.legend}><i className={styles.swatchBusy} />사용 중<i className={styles.swatchIdle} />자리 비움 · 작업 중</span>
                   </div>
-                )}
-                {s.stats && (
-                  <>
-                    <dl className={styles.stats}>
-                      {s.stats.map((stat) => (
-                        <div key={stat.label}><dt>{stat.label}</dt><dd className="num">{stat.value}</dd></div>
-                      ))}
-                    </dl>
-                    <p className={styles.note}>{s.note}</p>
-                  </>
-                )}
-                {s.checks && (
-                  <div className={styles.checks}>
-                    <p>{s.asker}</p>
-                    <ul>
-                      {s.checks.map((c) => (
-                        <li key={c.label} data-allowed={c.allowed}>
-                          {c.allowed ? <Check size={16} /> : <LockKeyhole size={14} />}
-                          <span>{c.label}</span>
-                          <b>{c.allowed ? "근거로 사용" : "제외"}</b>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-                {s.source && (
-                  <>
-                    <figure className={styles.source}>
-                      <figcaption><FileText size={15} />{s.source.file}<span>{s.source.location}</span></figcaption>
-                      <blockquote><mark>{s.source.quote}</mark></blockquote>
-                    </figure>
-                    <div className={styles.ctas}>
-                      <a className="btn btn-primary" href="#simulator">직접 체험하기 <ArrowRight size={17} /></a>
-                      <a className="btn btn-ghost" href="#contact">도입 문의</a>
-                    </div>
-                  </>
-                )}
-              </article>
-            ))}
+                </div>
+                <div className={styles.windowBody} data-window-body />
+              </div>
+            </div>
           </div>
         </div>
       </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Coffee, Moon, MousePointerClick, RotateCcw, Sun, UserRound } from "lucide-react";
+import { Coffee, Cpu, Moon, MousePointerClick, RotateCcw, Sun, UserRound } from "lucide-react";
 import styles from "./Scheduler.module.css";
 
 const times = [
@@ -26,54 +26,67 @@ export default function FluidSchedulerDemo() {
   }, [phase]);
 
   return (
-    <section id="fluid-compute" className="section">
-      <div className={"content " + styles.layout}>
-        <div className="section-copy">
+    <section id="fluid-compute" className="section section-alt">
+      <div className={"wrap " + styles.layout}>
+        <header className={"section-head " + styles.copy}>
           <p className="eyebrow">작동 원리</p>
           <h2>자리를 비우면,<br /><em>그 PC가 일합니다.</em></h2>
-          <p className="description">
-            늘 켜 두는 사무실 PC 한 대에 안채를 설치하고 공유 폴더를 연결하세요.
+          <p className="lead">
+            AnchaeAI는 사무실 PC 여러 대의 유휴 자원을 모아 씁니다. 회의나 점심, 퇴근으로 빈 PC가 문서를 나눠 읽고 AI 작업을 맡습니다.
           </p>
-          <p className="description">
-            회의·점심·퇴근으로 빈 PC들이 문서를 나눠 읽고 AI 작업을 맡습니다. 직원이 돌아오면 하던 일을 멈추고 다른 유휴 PC에 넘깁니다. 시간대를 바꿔 보세요.
+          <p className="lead">
+            직원이 돌아오면 하던 작업을 멈추고 다른 유휴 PC로 넘깁니다. 시간대를 바꿔 보세요.
           </p>
-        </div>
+        </header>
         <div className={styles.scene + " card"} data-night={time === 2}>
-          <div className={styles.times} role="group" aria-label="시간대 선택">
-            {times.map(({label, icon: Icon}, i) => (
-              <button key={label} aria-pressed={time === i} onClick={() => { setTime(i); setPhase("idle"); }}>
-                <Icon size={15} />{label}
-              </button>
-            ))}
+          <div className={styles.head}>
+            <span className={styles.title}>사무실 PC 3대</span>
+            <div className={styles.times} role="group" aria-label="시간대 선택">
+              {times.map(({ label, icon: Icon }, i) => (
+                <button key={label} aria-pressed={time === i} onClick={() => { setTime(i); setPhase("idle"); }}>
+                  <Icon size={14} />{label}
+                </button>
+              ))}
+            </div>
           </div>
           <div className={styles.devices}>
             {devices.map((label, i) => {
               const busy = current.load[i] === 0 || (moved && active === i);
               const takeover = moved && time !== 0 && i === 1;
+              const load = busy ? 0 : takeover ? 98 : current.load[i];
               return (
                 <div key={label} className={styles.pc} data-busy={busy}>
-                  <div className={styles.monitor} aria-hidden="true">
-                    {busy ? <UserRound size={22} /> : <span className={styles.bars}><i /><i /><i /><i /></span>}
+                  <div className={styles.pcTop}>
+                    <b>{label} PC</b>
+                    <span className={styles.pill}>{busy ? "사용 중" : takeover ? "이어서 처리" : "문서 처리"}</span>
                   </div>
-                  <b>{label} PC</b>
-                  <span>{busy ? "사용 중" : takeover ? "이어서 처리 중" : "문서 처리 중"}</span>
+                  <div className={styles.screen} aria-hidden="true">
+                    {busy ? <UserRound size={20} /> : <Cpu size={20} />}
+                    <span className={styles.screenLines}><i /><i /><i /></span>
+                  </div>
+                  <div className={styles.metric}>
+                    <span>유휴 자원 활용</span>
+                    <b className="num">{load}%</b>
+                  </div>
                   <div className={styles.meter} aria-hidden="true">
-                    <div style={{width: (busy ? 0 : takeover ? 98 : current.load[i]) + "%"}} />
+                    <div style={{ width: load + "%" }} />
                   </div>
                 </div>
               );
             })}
           </div>
-          <p aria-live="polite" className={styles.message}>
-            {phase === "idle" ? current.note : time === 0
-              ? "모두 업무 중이라 다음 빈자리가 생길 때까지 기다려요."
-              : phase === "moving" ? "설계팀 직원이 돌아왔어요. 품질팀 PC로 작업을 넘겨요."
-              : "품질팀 PC가 이어받았어요. 설계팀 PC는 업무에만 집중해요."}
-          </p>
-          <button className={styles.trigger} onClick={() => setPhase(moved ? "idle" : "moving")}>
-            {moved ? <RotateCcw size={16} /> : <MousePointerClick size={17} />}
-            {moved ? "다시 체험하기" : devices[active] + " 업무 재개해 보기"}
-          </button>
+          <div className={styles.foot}>
+            <p aria-live="polite" className={styles.message}>
+              {phase === "idle" ? current.note : time === 0
+                ? "모두 업무 중이라 다음 빈자리가 생길 때까지 기다려요."
+                : phase === "moving" ? "설계팀 직원이 돌아왔어요. 품질팀 PC로 작업을 넘겨요."
+                : "품질팀 PC가 이어받았어요. 설계팀 PC는 업무에만 집중해요."}
+            </p>
+            <button className="btn btn-ghost" onClick={() => setPhase(moved ? "idle" : "moving")}>
+              {moved ? <RotateCcw size={16} /> : <MousePointerClick size={16} />}
+              {moved ? "다시 체험하기" : devices[active] + " 업무 재개해 보기"}
+            </button>
+          </div>
         </div>
       </div>
     </section>

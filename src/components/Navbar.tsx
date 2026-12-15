@@ -8,7 +8,8 @@ const menu = [
   ["#home", "소개"],
   ["#fluid-compute", "작동 원리"],
   ["#simulator", "AI 체험"],
-  ["#faq", "자주 묻는 질문"],
+  ["#specs", "도입 사양"],
+  ["#faq", "FAQ"],
 ];
 
 export default function Navbar() {
