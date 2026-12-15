@@ -1,17 +1,17 @@
 .layout { display: grid; grid-template-columns: 39% 53%; justify-content: space-between; align-items: center; }
 .scene {
-  --screen: #1763fa;
+  --screen: var(--blue);
   color: var(--ink);
-  background: linear-gradient(#e6f4ff, #f4f9ff);
+  background: linear-gradient(#f0e8d8, #faf7f1);
   text-align: center;
   padding: 38px 5% 35px;
   border-radius: 36px;
   transition: background-color .4s, color .4s;
 }
 .scene[data-night="true"] {
-  background: radial-gradient(ellipse at top, #284676, #101e3b 80%);
+  background: radial-gradient(ellipse at top, #2b3670, #13162b 80%);
   color: #fff;
-  --screen: #3c8bff;
+  --screen: #6d84e0;
 }
 .times {
   display: inline-flex;
@@ -28,7 +28,7 @@
   padding: 10px 17px;
   font-weight: 670;
   font-size: 15px;
-  color: #35445e;
+  color: #3d404a;
   transition: background .2s, color .2s;
 }
 .times button[aria-pressed="true"] { background: var(--ink); color: white; }
@@ -36,7 +36,7 @@
 .pc { flex: 1; display: grid; justify-items: center; }
 .pc b { margin-top: 25px; font-size: 17px; }
 .pc > span { font-size: 14px; opacity: .8; }
-.meter { width: 54%; height: 5px; border-radius: 12px; margin-top: 12px; background: #879db333; }
+.meter { width: 54%; height: 5px; border-radius: 12px; margin-top: 12px; background: #8c877b33; }
 .meter div { height: 100%; border-radius: inherit; background: var(--screen); transition: width .6s ease; }
 .monitor {
   width: 64%;
@@ -44,17 +44,17 @@
   position: relative;
   display: grid;
   place-items: center;
-  background: linear-gradient(155deg, #59aeff, var(--screen) 65%);
+  background: linear-gradient(155deg, #8396e6, var(--screen) 65%);
   color: white;
   border-radius: 13%;
   border: clamp(4px, .5vw, 7px) solid #fff;
-  box-shadow: 0 4px 0 #c7d5e8, 0 10px 20px #22467925;
+  box-shadow: 0 4px 0 #d9cfbd, 0 10px 20px #27305a25;
 }
 .monitor::before, .monitor::after {
   content: "";
   position: absolute;
   top: calc(100% + 10px);
-  background: #aec3dc;
+  background: #c4b9a5;
   width: 23%;
   height: 10px;
 }
@@ -64,9 +64,9 @@
   height: 5px;
   background: #fff;
   border-radius: 5px;
-  box-shadow: 0 2px 0 #c7d5e8, 0 4px 8px #29598b21;
+  box-shadow: 0 2px 0 #d9cfbd, 0 4px 8px #27305a21;
 }
-.pc[data-busy="true"] .monitor { background: #859cb7; }
+.pc[data-busy="true"] .monitor { background: #9297ab; }
 .smile {
   width: 30%;
   aspect-ratio: 1.15;

@@ -32,7 +32,7 @@ export default function FluidSchedulerDemo() {
           <p className="eyebrow">작동 원리</p>
           <h2>우리가 자리를 비우면<br /><em>PC가 일해요.</em></h2>
           <p className="description">
-            늘 켜 두는 사무실 PC 한 대에 OfficeNode AI를 설치하고 공유 폴더를 연결하세요.
+            늘 켜 두는 사무실 PC 한 대에 anchaeai를 설치하고 공유 폴더를 연결하세요.
           </p>
           <p className="description">
             문서가 많을 땐 다른 PC도 쉬는 시간에 문서를 나눠 읽습니다. 직원이 돌아오면 하던 일을 멈추고 다른 PC에 넘깁니다.

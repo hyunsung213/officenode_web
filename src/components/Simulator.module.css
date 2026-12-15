@@ -1,4 +1,4 @@
-.demo { background: #f3f7fd; text-align: center; }
+.demo { background: var(--paper); text-align: center; }
 .window {
   background: white;
   max-width: 950px;
@@ -17,15 +17,15 @@
   padding: 10px 33px 10px 16px;
   font-weight: 660;
   color: var(--ink);
-  background: #f1f5fa;
+  background: #f3eee4;
   border-radius: 23px;
 }
 .bar svg { position: absolute; right: 12px; pointer-events: none; }
 .body { display: grid; grid-template-columns: 28% 72%; min-height: 345px; }
-.examples { background: #fafbfd; display: flex; flex-direction: column; gap: 4px; padding: 34px 20px; }
+.examples { background: #fcfaf6; display: flex; flex-direction: column; gap: 4px; padding: 34px 20px; }
 .examples button { font-weight: 590; color: var(--muted); padding: 13px 20px; text-align: left; font-size: 16px; border-radius: 14px; }
-.examples button:hover { background: #f0f5fb; }
-.examples button[aria-pressed="true"] { background: #e2edff; color: #0950dc; font-weight: 710; }
+.examples button:hover { background: #f3eee4; }
+.examples button[aria-pressed="true"] { background: #e4e8f6; color: var(--blue); font-weight: 710; }
 .chat { padding: 38px 6%; font-size: 18px; line-height: 1.6; font-weight: 520; }
 .question {
   color: white;
@@ -51,7 +51,7 @@
   margin-top: 8px;
 }
 .file svg { color: var(--blue); flex-shrink: 0; }
-.file:hover { background: #f4f8ff; color: var(--blue); }
+.file:hover { background: #eef1fa; color: var(--blue); }
 .note { font-size: 14px; margin-top: 24px; color: var(--muted); }
 .source {
   color: var(--ink);
@@ -64,11 +64,11 @@
   max-height: 86svh;
   overscroll-behavior: contain;
 }
-.source::backdrop { background: #0f1b32a6; backdrop-filter: blur(4px); }
+.source::backdrop { background: #17181ca6; backdrop-filter: blur(4px); }
 .dialogBar { font-size: 17px; font-weight: 740; color: var(--blue); }
 .source h4 { margin: 18px 0 4px; font-size: 22px; font-weight: 740; }
 .source span, .path { color: var(--muted); font-size: 14px; }
-.source article { line-height: 1.8; background: #f4f7fd; padding: 24px; margin: 24px 0; border-radius: 14px; }
+.source article { line-height: 1.8; background: var(--paper); padding: 24px; margin: 24px 0; border-radius: 14px; }
 .source article p + p { margin-top: 11px; }
 .source mark { background: #ffea8b; }
 @media(min-width: 851px) and (max-height: 820px) {
@@ -89,7 +89,7 @@
   .bar label > span { display: none; }
   .body { display: block; }
   .examples { flex-flow: row wrap; justify-content: center; gap: 6px; padding: 15px 10px; }
-  .examples button { font-size: 14px; padding: 8px 11px; border-radius: 20px; background: #eff3f9; }
+  .examples button { font-size: 14px; padding: 8px 11px; border-radius: 20px; background: #f3eee4; }
   .chat { padding: 24px 5%; font-size: 16px; min-height: 285px; }
   .file { font-size: 13px; padding-inline: 10px; }
   .question { padding: 12px 16px; }

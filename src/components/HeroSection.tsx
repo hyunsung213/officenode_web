@@ -20,7 +20,7 @@ const slides = [
   {
     heading: "우리 회사 문서는",
     lead: "",
-    accent: "회사 안에서만.",
+    accent: "회사 안채에서만.",
     description: <>문서 검색부터 답변 생성까지 사내망에서.<br />내게 열람 권한이 있는 문서만 참고합니다.</>,
     image: "/private-folder.webp",
     alt: "파란 자물쇠가 달린 사내 문서 폴더",
@@ -85,7 +85,7 @@ export default function HeroSection() {
       ref={hero}
       id="home"
       className="hero"
-      aria-label="OfficeNode AI 제품 소개"
+      aria-label="anchaeai 제품 소개"
       aria-roledescription="슬라이드"
       data-index={index}
       onKeyDown={(e) => {

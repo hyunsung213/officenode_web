@@ -39,7 +39,7 @@ export default function LiveProductSimulator() {
         </div>
         <div className={styles.window}>
           <div className={styles.bar}>
-            <span>OfficeNode AI</span>
+            <span>anchaeai</span>
             <label>
               <span>열람 권한</span>
               <select aria-label="열람 권한" value={role} onChange={(e) => setRole(e.target.value)}>
