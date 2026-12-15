@@ -1,8 +1,8 @@
-.faqSection { background: var(--paper); }
+.faqSection { background: #fff; }
 .faq, .layout { display: grid; justify-content: space-between; }
-.faq { grid-template-columns: 36% 58%; align-items: start; }
+.faq { grid-template-columns: 34% 60%; align-items: start; }
 .faq :global(.section-copy) { position: sticky; top: calc(var(--nav-h) + 40px); }
-.questions { border-top: 2px solid var(--wood); box-shadow: 0 -5px 0 -4px var(--wood-light); }
+.questions { border-top: 1px solid var(--line); }
 .questions details { border-bottom: 1px solid var(--line); }
 .questions summary, .optional summary {
   display: flex;
@@ -11,95 +11,79 @@
   gap: 12px;
   list-style: none;
 }
-.questions summary { position: relative; padding: 24px 0; font-size: clamp(17px, 1.4vw, 20.5px); font-weight: 650; transition: color .2s; }
+.questions summary { padding: 22px 0; font-size: clamp(16.5px, 1.3vw, 19px); font-weight: 650; letter-spacing: -.025em; transition: color .15s; }
 .questions summary::-webkit-details-marker, .optional summary::-webkit-details-marker { display: none; }
-.questions summary:hover { color: var(--vermilion-dark); }
-.questions details[open] summary { color: var(--ink); }
-.questions details[open] summary::before {
-  content: "";
-  position: absolute;
-  left: -18px;
-  top: 50%;
-  width: 8px;
-  height: 8px;
-  margin-top: -4px;
-  background: var(--vermilion);
-}
-.questions svg, .optional svg { flex-shrink: 0; color: var(--wood); transition: transform .3s; }
+.questions summary:hover { color: var(--accent); }
+.questions svg, .optional svg { flex-shrink: 0; color: var(--subtle); transition: transform .25s; }
 .questions details[open] svg, .optional[open] svg { transform: rotate(180deg); }
-.questions p, .questions ul { padding: 0 22px 26px 0; color: var(--muted); font-size: 16.5px; line-height: 1.75; }
-.questions ul { display: grid; gap: 8px; padding-left: 0; }
-.questions li { padding-left: 16px; position: relative; }
-.questions li::before { content: ""; position: absolute; left: 0; top: .72em; width: 6px; height: 6px; border: 1px solid var(--wood); }
+.questions p, .questions ul { padding: 0 32px 24px 0; color: var(--muted); font-size: 16px; line-height: 1.75; }
+.questions ul { display: grid; gap: 8px; }
+.questions li { position: relative; padding-left: 16px; }
+.questions li::before { content: ""; position: absolute; left: 2px; top: .7em; width: 5px; height: 5px; border-radius: 50%; background: #a3a3a3; }
 
-/* 도입 문의: 먹색 바탕, 담장 기와 경계 */
-.contact { padding-top: 0; background: var(--ink); color: var(--paper); }
-.giwa { margin-bottom: clamp(72px, 10vh, 120px); background-color: var(--paper); }
+/* 도입 문의: 거의 검은 바탕, 흰 카드 */
+.contact { background: var(--ink); color: #fafafa; }
 .layout { grid-template-columns: 40% 52%; align-items: center; }
-.contact :global(.eyebrow) { color: #c9bfae; }
-.contact :global(.description) { color: #c9bfae; }
-.contact :focus-visible { outline-color: var(--vermilion-light); }
-.email { display: inline-flex; align-items: center; gap: 8px; margin-top: 28px; color: var(--vermilion-light); font-size: 18px; font-weight: 660; }
+.contact :global(.eyebrow) { color: #a3a3a3; }
+.contact :global(.description) { color: #a3a3a3; }
+.contact :focus-visible { outline-color: var(--accent-on-dark); }
+.email { display: inline-flex; align-items: center; gap: 6px; margin-top: 26px; color: var(--accent-on-dark); font-size: 17px; font-weight: 620; }
 .email:hover { text-decoration: underline; text-underline-offset: 5px; }
-.formFrame { padding: clamp(26px, 3vw, 44px); color: var(--ink); }
-.contact :global(.brackets)::before { --c: var(--wood-light); }
-.formFrame :focus-visible { outline-color: var(--vermilion); }
+.formFrame { padding: clamp(24px, 2.8vw, 40px); color: var(--ink); background: #fff; border-radius: var(--radius-lg); }
+.formFrame :focus-visible { outline-color: var(--accent); }
 .fields { display: flex; flex-direction: column; gap: 18px; }
 .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-.fields label, .optional summary { font-size: 15px; font-weight: 660; }
-.fields label > span { color: var(--muted); font-weight: 470; font-size: 14px; }
+.fields label, .optional summary { font-size: 14px; font-weight: 620; }
+.fields label > span { color: var(--subtle); font-weight: 480; font-size: 13.5px; }
 .fields input:not([type=checkbox]), .fields textarea, .fields select {
   display: block;
   width: 100%;
   margin-top: 7px;
-  padding: 12px 14px;
+  padding: 11px 13px;
   color: var(--ink);
   background: #fff;
-  border: 1px solid #d3c6b0;
-  border-radius: 2px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
   font-size: 16px;
-  font-weight: 480;
-  transition: border-color .2s;
+  font-weight: 450;
+  transition: border-color .15s, box-shadow .15s;
 }
-.fields input:not([type=checkbox]):focus, .fields textarea:focus, .fields select:focus { border-color: var(--wood); }
+.fields input:not([type=checkbox]):focus, .fields textarea:focus, .fields select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgb(47 91 234 / .18); }
 .fields textarea { resize: vertical; min-height: 94px; }
-.fields input::placeholder, .fields textarea::placeholder { color: #6f6a62; }
-.optional { font-size: 15px; color: var(--muted); }
-.optional summary { padding-block: 5px; }
-.optional .pair { margin: 18px 0; }
+.fields input::placeholder, .fields textarea::placeholder { color: #8a8a8a; }
+.optional { color: var(--muted); font-size: 14px; }
+.optional summary { padding-block: 4px; }
+.optional .pair { margin: 16px 0; }
 .checks { display: flex; flex-wrap: wrap; gap: 10px 16px; }
-.checks label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
-.checks input { width: 17px; height: 17px; accent-color: var(--vermilion); }
-.formWrap button, .formWrap a { font-size: 16px; }
-.formWrap :global(.btn) { width: 100%; min-height: 54px; }
-.hint, .error { margin-top: 14px; text-align: center; color: var(--muted); font-size: 14px; }
-.error { color: var(--vermilion-dark); }
+.checks label { display: flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 520; }
+.checks input { width: 16px; height: 16px; accent-color: var(--accent); }
+.formWrap :global(.btn) { width: 100%; min-height: 50px; }
+.hint, .error { margin-top: 12px; text-align: center; color: var(--subtle); font-size: 13.5px; }
+.error { color: #b91c1c; }
 .result:focus { outline: none; }
-.result h3 { font-family: var(--serif); font-size: 24px; font-weight: 700; }
-.result p { margin: 14px 0 22px; color: var(--muted); line-height: 1.65; }
-.result pre { max-height: 280px; margin: 20px 0; padding: 18px; overflow: auto; font: inherit; white-space: pre-wrap; background: var(--hanji); border: 1px solid var(--line); }
+.result h3 { font-size: 22px; font-weight: 750; letter-spacing: -.035em; }
+.result p { margin: 12px 0 20px; color: var(--muted); line-height: 1.65; }
+.result pre { max-height: 280px; margin: 18px 0; padding: 16px; overflow: auto; font: inherit; font-size: 14px; white-space: pre-wrap; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
 .result :global(.btn) { width: auto; }
-.copy, .edit { display: inline-flex; align-items: center; gap: 6px; padding-block: 10px; font-weight: 620; }
-.copy { margin-left: 15px; }
-.edit { color: var(--muted); text-decoration: underline; text-underline-offset: 4px; }
+.copy, .edit { display: inline-flex; align-items: center; gap: 6px; padding-block: 10px; font-size: 14.5px; font-weight: 600; }
+.copy { margin-left: 14px; }
+.edit { color: var(--subtle); text-decoration: underline; text-underline-offset: 4px; }
 
 @media (max-width: 900px) {
-  .faq, .layout { grid-template-columns: 100%; gap: 34px; }
+  .faq, .layout { grid-template-columns: 100%; gap: 32px; }
   .faq :global(.section-copy) { position: static; }
   .formFrame { width: min(100%, 600px); margin-inline: auto; }
-  .email { margin-top: 18px; font-size: 17px; }
-  .questions summary { padding-block: 20px; }
-  .questions p, .questions ul { font-size: 16px; }
-  .questions details[open] summary::before { left: -14px; width: 6px; height: 6px; margin-top: -3px; }
+  .email { margin-top: 16px; font-size: 16px; }
+  .questions summary { padding-block: 19px; }
+  .questions p, .questions ul { padding-right: 8px; font-size: 15.5px; }
 }
 @media (max-width: 550px) {
-  .layout { gap: 26px; }
-  .formFrame { padding: 22px 18px; outline-offset: -6px; }
+  .layout { gap: 24px; }
+  .formFrame { padding: 20px 16px; }
   .fields { gap: 12px; }
   .fields textarea { min-height: 72px; height: 72px; }
   .pair { gap: 10px; }
-  .fields input:not([type=checkbox]), .fields textarea, .fields select { padding: 11px; }
-  .questions summary { font-size: 16.5px; }
+  .fields input:not([type=checkbox]), .fields textarea, .fields select { padding: 10px 11px; }
   .result a, .result button { font-size: 14px; }
   .hint { font-size: 13px; margin-top: 8px; }
 }

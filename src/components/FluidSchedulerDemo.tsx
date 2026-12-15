@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Coffee, Moon, MousePointerClick, RotateCcw, Sun, BriefcaseBusiness } from "lucide-react";
+import { Coffee, Moon, MousePointerClick, RotateCcw, Sun, UserRound } from "lucide-react";
 import styles from "./Scheduler.module.css";
 
 const times = [
@@ -26,23 +26,23 @@ export default function FluidSchedulerDemo() {
   }, [phase]);
 
   return (
-    <section id="fluid-compute" className="section plan-bg">
+    <section id="fluid-compute" className="section">
       <div className={"content " + styles.layout}>
         <div className="section-copy">
-          <p className="eyebrow">작동 원리 · 문서 읽기</p>
-          <h2>우리가 자리를 비우면<br /><em>PC가 일해요.</em></h2>
+          <p className="eyebrow">작동 원리</p>
+          <h2>자리를 비우면,<br /><em>그 PC가 일합니다.</em></h2>
           <p className="description">
             늘 켜 두는 사무실 PC 한 대에 안채를 설치하고 공유 폴더를 연결하세요.
           </p>
           <p className="description">
-            문서가 많을 땐 다른 PC도 쉬는 시간에 문서를 나눠 읽습니다. 직원이 돌아오면 하던 일을 멈추고 다른 PC에 넘깁니다.
+            회의·점심·퇴근으로 빈 PC들이 문서를 나눠 읽고 AI 작업을 맡습니다. 직원이 돌아오면 하던 일을 멈추고 다른 유휴 PC에 넘깁니다. 시간대를 바꿔 보세요.
           </p>
         </div>
-        <div className={styles.scene + " frame brackets"} data-night={time === 2}>
+        <div className={styles.scene + " card"} data-night={time === 2}>
           <div className={styles.times} role="group" aria-label="시간대 선택">
             {times.map(({label, icon: Icon}, i) => (
               <button key={label} aria-pressed={time === i} onClick={() => { setTime(i); setPhase("idle"); }}>
-                <Icon size={16} />{label}
+                <Icon size={15} />{label}
               </button>
             ))}
           </div>
@@ -53,10 +53,10 @@ export default function FluidSchedulerDemo() {
               return (
                 <div key={label} className={styles.pc} data-busy={busy}>
                   <div className={styles.monitor} aria-hidden="true">
-                    {busy ? <BriefcaseBusiness /> : <span className={styles.smile} />}
+                    {busy ? <UserRound size={22} /> : <span className={styles.bars}><i /><i /><i /><i /></span>}
                   </div>
                   <b>{label} PC</b>
-                  <span>{busy ? "업무 중" : takeover ? "이어서 처리 중" : "문서 처리 중"}</span>
+                  <span>{busy ? "사용 중" : takeover ? "이어서 처리 중" : "문서 처리 중"}</span>
                   <div className={styles.meter} aria-hidden="true">
                     <div style={{width: (busy ? 0 : takeover ? 98 : current.load[i]) + "%"}} />
                   </div>
@@ -71,7 +71,7 @@ export default function FluidSchedulerDemo() {
               : "품질팀 PC가 이어받았어요. 설계팀 PC는 업무에만 집중해요."}
           </p>
           <button className={styles.trigger} onClick={() => setPhase(moved ? "idle" : "moving")}>
-            {moved ? <RotateCcw size={17} /> : <MousePointerClick size={19} />}
+            {moved ? <RotateCcw size={16} /> : <MousePointerClick size={17} />}
             {moved ? "다시 체험하기" : devices[active] + " 업무 재개해 보기"}
           </button>
         </div>

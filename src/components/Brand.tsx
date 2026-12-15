@@ -1,27 +1,19 @@
-/* 로고: ㅁ자 한옥 지붕을 위에서 내려다본 모양.
-   네 채가 마당을 감싸고, 모서리마다 추녀마루(대각선 틈), 바깥 변은 안으로 휜 처마 곡선.
-   가장 안쪽 안채(위쪽 채)만 주칠색 — 이야기 첫 장면에서 열리는 바로 그 지붕. */
-export const MARK_PATHS = {
-  anchae: "M4.3 3.5Q20 6.1 35.7 3.5L26.2 13H13.8Z",
-  wings: "M3.5 4.3Q6.1 20 3.5 35.7L13 26.2V13.8ZM36.5 4.3Q33.9 20 36.5 35.7L27 26.2V13.8ZM4.3 36.5Q20 33.9 35.7 36.5L26.2 27H13.8Z",
-  tiles: "M16.6 6.5V12.3M20 6.7V12.3M23.4 6.5V12.3",
-};
-
-export function LogoMark({ size = 34 }: { size?: number }) {
+/* 로고: 겹겹의 둥근 사각형. 안쪽으로 갈수록 위로 물러나 "가장 안쪽 공간"을 들여다보는 깊이를 만들고,
+   가장 안쪽 칸만 강조색으로 채운다. 지붕·처마·문살 같은 전통 요소는 쓰지 않는다. */
+export function LogoMark({ size = 26 }: { size?: number }) {
   return (
     <svg className="logo-mark" width={size} height={size} viewBox="0 0 40 40" aria-hidden="true">
-      <path d={MARK_PATHS.wings} fill="currentColor" />
-      <path d={MARK_PATHS.anchae} style={{ fill: "var(--vermilion)" }} />
-      <path d={MARK_PATHS.tiles} stroke="#000" strokeOpacity=".22" strokeWidth=".7" />
+      <rect x="3.5" y="3.5" width="33" height="33" rx="10" fill="none" stroke="currentColor" strokeWidth="3" />
+      <rect x="10.5" y="8.5" width="19" height="19" rx="5.5" fill="none" stroke="currentColor" strokeWidth="3" />
+      <rect x="16" y="12.5" width="8" height="8" rx="2.2" style={{ fill: "var(--accent)" }} />
     </svg>
   );
 }
 
 export default function Brand({ href = "#home" }: { href?: string }) {
   return (
-    <a className="brand" href={href} aria-label="안채 anchaeai 처음으로">
+    <a className="brand" href={href} aria-label="anchaeai 처음으로">
       <LogoMark />
-      <span className="brand-ko">안채</span>
       <span className="brand-en">anchaeai</span>
     </a>
   );

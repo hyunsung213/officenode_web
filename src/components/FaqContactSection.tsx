@@ -16,7 +16,7 @@ export default function FaqContactSection() {
           <div className={styles.questions}>
             {FAQ_ITEMS.map(({ id, q, a, details }) => (
               <details key={id} id={id}>
-                <summary>{q}<ChevronDown size={22} /></summary>
+                <summary>{q}<ChevronDown size={20} /></summary>
                 <p>{a}</p>
                 {details && <ul>{details.map((item) => <li key={item}>{item}</li>)}</ul>}
               </details>
@@ -25,19 +25,18 @@ export default function FaqContactSection() {
         </div>
       </section>
       <section className={"section " + styles.contact} id="contact">
-        <div className={"giwa " + styles.giwa} aria-hidden="true" />
         <div className={"content " + styles.layout}>
           <div className="section-copy">
             <p className="eyebrow">도입 문의</p>
-            <h2>우리 회사에도<br />안채를 둘 수 있을까요?</h2>
+            <h2>우리 사무실 PC로도<br />가능할까요?</h2>
             <p className="description">
               지금 쓰는 PC와 문서에 맞는 구성을 함께 찾아드려요. 무료 시연이나 소규모 파일럿도 문의하실 수 있습니다.
             </p>
             <a className={styles.email} href={"mailto:" + CONTACT_EMAIL}>
-              {CONTACT_EMAIL}<ArrowUpRight size={20} />
+              {CONTACT_EMAIL}<ArrowUpRight size={18} />
             </a>
           </div>
-          <div className={styles.formFrame + " frame brackets"}>
+          <div className={styles.formFrame}>
             <ContactForm hasWebhook={Boolean(process.env.CONTACT_WEBHOOK_URL)} />
           </div>
         </div>

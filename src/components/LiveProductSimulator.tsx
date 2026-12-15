@@ -38,9 +38,9 @@ export default function LiveProductSimulator() {
           <h2>이 답은 <em>어디서</em> 찾았을까요?</h2>
           <p className="description">예시 질문을 고른 뒤 답변 아래의 원문 파일을 열어 보세요. 열람 권한을 바꾸면 답도 달라집니다.</p>
         </div>
-        <div className={styles.window + " frame brackets"}>
+        <div className={styles.window + " card"}>
           <div className={styles.bar}>
-            <span className={styles.title}><LogoMark size={24} />안채 <small>사내 문서 검색</small></span>
+            <span className={styles.title}><LogoMark size={20} />anchaeai <small>사내 문서 검색</small></span>
             <label>
               <span>열람 권한</span>
               <select name="role" aria-label="열람 권한" value={role} onChange={(e) => setRole(e.target.value)}>

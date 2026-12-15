@@ -18,12 +18,12 @@ const STEP_CENTER = [0.34, 0.54, 0.72, 0.92];
 const INTRO: Rect = [0, 436, 1000, 484];
 const INTRO_NARROW: Rect = [110, 440, 780, 462];
 const WHOLE: Rect = [24, 24, 1112, 892];
-const ANCHAE: Rect = [90, 60, 830, 620];
-const ASK: Rect = [100, 80, 640, 740];
+const OFFICE: Rect = [40, 40, 920, 850];
+const ASK: Rect = [70, 90, 760, 770];
 const CAMERA: [number, Rect, "intro" | "plan"][] = [
   [0, INTRO, "intro"], [0.08, INTRO, "intro"],
   [0.27, WHOLE, "plan"], [0.41, WHOLE, "plan"],
-  [0.5, ANCHAE, "plan"], [0.59, ANCHAE, "plan"],
+  [0.5, OFFICE, "plan"], [0.59, OFFICE, "plan"],
   [0.68, ASK, "plan"], [0.77, ASK, "plan"],
   [0.86, WHOLE, "plan"], [1, WHOLE, "plan"],
 ];
@@ -67,14 +67,16 @@ export default function HanokStory() {
     const [plan, elev, far, roofL, roofR, packet, packetQ, packetA] =
       ["plan", "elev", "far", "roofL", "roofR", "packet", "packetQ", "packetA"].map(el);
     const askPath = svg.querySelector<SVGPathElement>('[data-el="askPath"]')!;
-    const askLength = askPath.getTotalLength();
+    const hudCount = stage.querySelector<HTMLElement>("[data-hud-idle]")!;
     const intro = stage.querySelector<HTMLElement>("[data-intro]")!;
     const articles = Array.from(stage.querySelectorAll<HTMLElement>("article"));
     const stepsBox = articles[0].parentElement!;
     const ticks = Array.from(stage.querySelectorAll<HTMLElement>("[data-tick]"));
     const motionQuery = matchMedia("(prefers-reduced-motion: reduce)");
     const narrowQuery = matchMedia(NARROW);
-    const office = createOffice(svg);
+    const office = createOffice(svg, (idle) => {
+      hudCount.textContent = String(idle);
+    });
 
     let reduced = motionQuery.matches;
     let layout: "wide" | "narrow" = narrowQuery.matches ? "narrow" : "wide";
@@ -86,6 +88,8 @@ export default function HanokStory() {
     let step = -1;
     let stepStart = 0;
     let carrying = false;
+    let ask: [number, number, number, number, number, number] = [285, 676, 330, 560, 400, 560];
+    let askCycle = -1;
     let raf = 0;
     let last = 0;
     let inView = false;
@@ -152,7 +156,9 @@ export default function HanokStory() {
       if (next !== step) {
         step = next;
         stepStart = performance.now();
+        askCycle = -1;
         stage.dataset.step = String(step);
+        office.setCompute(step >= 2); // 유휴 자원 활용은 2단계부터 켠다
         articles.forEach((a, i) => a.setAttribute("data-active", String(i + 1 === step)));
         ticks.forEach((t, i) => {
           t.dataset.state = i + 1 === step ? "now" : i + 1 < step ? "past" : "next";
@@ -163,14 +169,25 @@ export default function HanokStory() {
       }
     }
 
-    // 3단계: 질문(?)이 안채에 갔다가 허락된 문서만 들고 돌아온다
+    // 3단계: 질문(?)이 가장 가까운 유휴 PC로 갔다가 허락된 문서만 들고 돌아온다
     function moveQuestion(now: number) {
-      const cycle = ((now - stepStart) / 1000) % 4.6;
+      const elapsed = (now - stepStart) / 1000;
+      const n = Math.floor(elapsed / 4.6);
+      if (n !== askCycle) {
+        askCycle = n;
+        const [tx, ty] = office.nearestIdle([285, 676]);
+        ask = [285, 676, (285 + tx) / 2 + (tx > 285 ? 30 : -30), Math.min(676, ty) - 60, tx, ty];
+        askPath.setAttribute("d", `M${ask[0]} ${ask[1]}Q${ask[2].toFixed(0)} ${ask[3].toFixed(0)} ${ask[4]} ${ask[5]}`);
+      }
+      const cycle = elapsed % 4.6;
       const go = smooth(0, 1.7, cycle);
       const back = smooth(2.3, 4, cycle);
       const u = cycle < 2.3 ? go : 1 - back;
-      const point = askPath.getPointAtLength(u * askLength);
-      packet.setAttribute("transform", `translate(${point.x.toFixed(1)} ${point.y.toFixed(1)})`);
+      const [x0, y0, cx, cy, x1, y1] = ask;
+      const v = 1 - u;
+      const px = v * v * x0 + 2 * v * u * cx + u * u * x1;
+      const py = v * v * y0 + 2 * v * u * cy + u * u * y1;
+      packet.setAttribute("transform", `translate(${px.toFixed(1)} ${py.toFixed(1)})`);
       const nowCarrying = cycle >= 2.2;
       if (nowCarrying !== carrying) {
         carrying = nowCarrying;
@@ -234,6 +251,7 @@ export default function HanokStory() {
     motionQuery.addEventListener("change", redraw);
     narrowQuery.addEventListener("change", redraw);
     redraw();
+    if (reduced) office.settleStatic();
     document.fonts?.ready.then(redraw);
 
     return () => {
@@ -263,8 +281,14 @@ export default function HanokStory() {
           <p className={styles.hint} aria-hidden="true">{STORY_INTRO.hint}<span /></p>
         </div>
 
+        <div className={styles.hud} aria-live="polite">
+          <span className={styles.chip}><i className={styles.dot} /><span>유휴 PC <b className="num" data-hud-idle>0</b>/12 · 작업 중</span></span>
+          <span className={styles.chip}><span>추가 서버 <b className="num">0</b>대</span></span>
+          <span className={styles.chip + " " + styles.legend}><i className={styles.swatchBusy} />사용 중<i className={styles.swatchIdle} />자리 비움 · 작업 중</span>
+        </div>
+
         <div
-          className={styles.panel + " brackets"}
+          className={styles.panel}
           onFocus={(event) => {
             // 키보드로 판넬 안에 들어오면 그 단계가 보이는 위치로 스크롤
             const article = (event.target as Element).closest("article");
@@ -276,8 +300,8 @@ export default function HanokStory() {
             {STORY_STEPS.map((s, i) => (
               <li key={s.id}>
                 <button type="button" data-tick="" data-state="next" onClick={() => goTo(i)} aria-label={`${i + 1}단계: ${s.tick}`}>
+                  <span className="num">{String(i + 1).padStart(2, "0")}</span>
                   <span className={styles.tickBar} />
-                  <span className={styles.tickLabel}>{s.tick}</span>
                 </button>
               </li>
             ))}
@@ -289,7 +313,7 @@ export default function HanokStory() {
                 data-active="false"
                 aria-labelledby={`story-${s.id}`}
               >
-                <p className={styles.kicker}><span>{String(i + 1).padStart(2, "0")}</span>{s.kicker}</p>
+                <p className={styles.kicker}><span className="num">{String(i + 1).padStart(2, "0")}</span>{s.kicker}</p>
                 <h2 id={`story-${s.id}`} className={styles.stepTitle}>{lines(s.title)}</h2>
                 <p className={styles.body}>{s.body}</p>
                 {s.formats && (
@@ -302,7 +326,7 @@ export default function HanokStory() {
                   <>
                     <dl className={styles.stats}>
                       {s.stats.map((stat) => (
-                        <div key={stat.label}><dt>{stat.label}</dt><dd>{stat.value}</dd></div>
+                        <div key={stat.label}><dt>{stat.label}</dt><dd className="num">{stat.value}</dd></div>
                       ))}
                     </dl>
                     <p className={styles.note}>{s.note}</p>
@@ -314,7 +338,7 @@ export default function HanokStory() {
                     <ul>
                       {s.checks.map((c) => (
                         <li key={c.label} data-allowed={c.allowed}>
-                          {c.allowed ? <Check size={16} /> : <LockKeyhole size={15} />}
+                          {c.allowed ? <Check size={16} /> : <LockKeyhole size={14} />}
                           <span>{c.label}</span>
                           <b>{c.allowed ? "근거로 사용" : "제외"}</b>
                         </li>
@@ -325,11 +349,11 @@ export default function HanokStory() {
                 {s.source && (
                   <>
                     <figure className={styles.source}>
-                      <figcaption><FileText size={16} />{s.source.file}<span>{s.source.location}</span></figcaption>
+                      <figcaption><FileText size={15} />{s.source.file}<span>{s.source.location}</span></figcaption>
                       <blockquote><mark>{s.source.quote}</mark></blockquote>
                     </figure>
                     <div className={styles.ctas}>
-                      <a className="btn btn-primary" href="#simulator">직접 체험하기 <ArrowRight size={18} /></a>
+                      <a className="btn btn-primary" href="#simulator">직접 체험하기 <ArrowRight size={17} /></a>
                       <a className="btn btn-ghost" href="#contact">도입 문의</a>
                     </div>
                   </>

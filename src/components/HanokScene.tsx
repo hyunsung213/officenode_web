@@ -1,4 +1,4 @@
-import { DESKS, MEETING_SEATS, NODES, PEOPLE } from "./officeWalkers";
+import { DESKS, MEETING_SEATS, NAS, NODES, PEOPLE, ringAt } from "./officeWalkers";
 import styles from "./HanokStory.module.css";
 
 /* 하나의 좌표계(가로 1000)에 한옥 정면도(지면선 y=880 위)와 ㅁ자 평면도(y 40~880)를 함께 그린다.
@@ -41,42 +41,34 @@ const COURSES = [1, 2, 3, 4, 5, 6].map((k) =>
   }).join("L"),
 );
 
-/* ── 평면도 벽체 (문 자리는 비워 둔다) ── */
+/* ── 평면도: 현대식 사무실 (발자국과 벽 위치는 한옥 그대로, 문 자리는 비워 둔다) ── */
 const WALLS = [
   "M130 110H870V800H540M460 800H130V110",
-  "M130 320H326M364 320H370M630 320H636M674 320H870M370 110V320M630 110V320",
+  "M130 320H326M364 320H440M560 320H636M674 320H870M370 110V320M630 110V320",
   "M320 320V380M320 420V535M320 575V640M130 470H320",
   "M680 320V380M680 420V540M680 580V640M680 470H870",
   "M130 640H460V705M460 735V800M540 800V735M540 705V640H870",
 ].join("");
+const BOUNDARY = "M470 872H60Q48 872 48 860V60Q48 48 60 48H940Q952 48 952 60V860Q952 872 940 872H530";
 
-const SEGMENTS: [number, number, number, number][] = [
-  [130, 110, 870, 110], [870, 110, 870, 800], [130, 800, 870, 800], [130, 110, 130, 800],
-  [130, 320, 870, 320], [320, 320, 320, 640], [680, 320, 680, 640], [130, 640, 870, 640],
-  [370, 110, 370, 320], [630, 110, 630, 320], [460, 640, 460, 800], [540, 640, 540, 800],
-  [130, 470, 320, 470], [680, 470, 870, 470],
-];
-const PILLAR_DOTS = Array.from(
-  new Set(
-    SEGMENTS.flatMap(([x1, y1, x2, y2]) => {
-      const n = Math.max(1, Math.round(Math.hypot(x2 - x1, y2 - y1) / 92));
-      return Array.from({ length: n + 1 }, (_, i) => `${Math.round(x1 + ((x2 - x1) * i) / n)},${Math.round(y1 + ((y2 - y1) * i) / n)}`);
-    }),
-  ),
-).map((p) => p.split(",").map(Number));
+const P = {
+  ground: "#efefef", floor: "#ffffff", wall: "#27272a", furniture: "#ececec", edge: "#d4d4d4",
+  lawn: "#e2ebdf", tree: "#c6d8c0", treeDark: "#afc8a8", label: "#8a8a8a", accent: "#2f5bea",
+};
 
 const DOCS: [number, number, string][] = [
   [212, 654, "HWP"], [303, 658, "XLS"], [398, 652, "PDF"], [638, 654, "HWP"], [733, 658, "PDF"],
   [170, 800, "PDF"], [266, 806, "HWP"], [692, 804, "XLS"], [790, 800, "HWP"],
-  [800, 336, "PDF"], [848, 326, "HWP"], [708, 436, "XLS"], [714, 598, "HWP"],
+  [400, 160, "PDF"], [600, 150, "HWP"], [252, 262, "XLS"], [748, 262, "PDF"], [714, 598, "HWP"],
 ];
 
-const FLOWS = [
-  "M846 376C806 300 650 214 548 206",
-  "M285 662C300 480 384 268 462 218",
-  "M715 662C700 500 616 300 538 226",
-  "M244 392C300 300 400 232 456 206",
-];
+// NAS → 각 PC로 문서 묶음이 흘러가는 선 (그 PC가 유휴일 때만 보인다)
+const feedPath = ([x, y]: [number, number]) => {
+  const [nx, ny] = NAS;
+  const mx = (nx + x) / 2 + (x < nx ? -40 : 40);
+  const my = (ny + y) / 2 - 30;
+  return `M${nx} ${ny}Q${mx.toFixed(0)} ${my.toFixed(0)} ${x} ${y}`;
+};
 
 function Door({ x, y, w, h }: { x: number; y: number; w: number; h: number }) {
   // 띠살문 한 짝: 세로살 + 위·가운데·아래 가로살 묶음
@@ -170,14 +162,18 @@ function Elevation() {
           <Door x={a + 10 + (b - a - 18) / 2} y={666} w={(b - a - 18) / 2} h={140} />
         </g>
       ))}
-      {/* 대청: 문을 들어 올린 채 열려 있고, 안쪽에 AI PC 불빛 */}
+      {/* 대청: 문을 들어 올린 채 열려 있고, 안쪽엔 평범한 사무실 PC들 — 자리 빈 두 대가 켜져 일한다 */}
       <rect x="400" y="646" width="200" height="160" fill="url(#hk-interior)" />
       <path d={range(420, 580, 20).map((x) => `M${x} 690V790`).join("") + "M410 712H590M410 760H590"} stroke="#4a4237" strokeWidth="2" />
-      <ellipse cx="500" cy="772" rx="96" ry="46" fill="url(#hk-aiGlow)" className={styles.elevGlow} />
-      <rect x="478" y="752" width="44" height="28" rx="2" fill="#15171c" />
-      <rect x="482" y="756" width="36" height="19" fill="#5d7bd0" />
-      <rect x="452" y="782" width="96" height="6" fill={C.woodDark} />
-      <path d="M458 788V800M542 788V800" stroke={C.woodDark} strokeWidth="3" />
+      <ellipse cx="500" cy="770" rx="104" ry="44" fill="url(#hk-glow)" className={styles.elevGlow} />
+      {[436, 480, 524].map((x, i) => (
+        <g key={x}>
+          <rect x={x} y="752" width="40" height="27" rx="2" fill="#15171c" />
+          <rect x={x + 3} y="755" width="34" height="19" fill={i === 1 ? "#6b7280" : "#4f78ff"} />
+        </g>
+      ))}
+      <rect x="424" y="781" width="152" height="6" fill={C.woodDark} />
+      <path d="M430 787V800M570 787V800" stroke={C.woodDark} strokeWidth="3" />
       {range(406, 560, 49).map((x) => <Window key={x} x={x + 2} y={648} w={44} h={22} />)}
       <rect x="400" y="790" width="200" height="16" fill="#b68457" />
       <path d={range(412, 592, 18).map((x) => `M${x} 790V806`).join("")} stroke="#9a6a42" strokeWidth="1.2" />
@@ -237,188 +233,168 @@ function Roof() {
 function Person({ shirt, hair, x, y, a }: (typeof PEOPLE)[number]) {
   return (
     <g data-person="" transform={`translate(${x} ${y}) rotate(${a})`}>
-      <ellipse cx="2" cy="2.5" rx="8" ry="11" fill="#000" opacity=".13" />
+      <ellipse cx="2" cy="2.5" rx="8" ry="11" fill="#000" opacity=".1" />
       <ellipse rx="6.4" ry="10.5" fill={shirt} />
       <circle cx="1.2" r="5.6" fill={hair} />
     </g>
   );
 }
 
+function Label({ x, y, children, anchor = "middle" }: { x: number; y: number; children: string; anchor?: "middle" | "start" }) {
+  return <text x={x} y={y} textAnchor={anchor} className={styles.label}>{children}</text>;
+}
+
 function Plan() {
-  const occupied = new Set(PEOPLE.map((p) => p.home));
   return (
     <>
-      {/* 담장 안 마당 흙, 기단(ㅁ자), 처마선 */}
-      <rect x="48" y="48" width="904" height="824" fill="#eee5d3" />
-      <path d="M116 96H884V814H116ZM334 334V626H666V334Z" fill="#ddd3c0" fillRule="evenodd" />
-      <rect x="334" y="334" width="332" height="292" fill="url(#hk-gravel)" />
-
-      {/* 방 바닥 */}
-      <g>
-        <rect x="130" y="110" width="240" height="210" fill={C.floor} />
-        <rect x="370" y="110" width="260" height="210" fill="url(#hk-maru)" />
-        <rect x="630" y="110" width="240" height="210" fill={C.floor} />
-        <rect x="130" y="320" width="190" height="150" fill={C.floor} />
-        <rect x="130" y="470" width="190" height="170" fill="url(#hk-maru)" />
-        <rect x="680" y="320" width="190" height="150" fill="#ebe3d3" />
-        <rect x="680" y="470" width="190" height="170" fill={C.floor} />
-        <rect x="130" y="640" width="330" height="160" fill={C.floor} />
-        <rect x="540" y="640" width="330" height="160" fill={C.floor} />
-        <rect x="460" y="640" width="80" height="160" fill="#e2d9c6" />
-      </g>
+      {/* 대지, 건물 바닥, 정원 */}
+      <rect x="48" y="48" width="904" height="824" rx="12" fill={P.ground} />
+      <rect x="130" y="110" width="740" height="690" fill={P.floor} />
+      <rect x="460" y="640" width="80" height="160" fill="#f6f6f6" />
+      <rect x="320" y="320" width="360" height="320" fill="#f7f7f7" />
+      <rect x="364" y="364" width="272" height="232" rx="10" fill={P.lawn} />
+      <rect x="490" y="364" width="20" height="232" fill="#f7f7f7" />
+      {[[400, 398, 30], [604, 574, 22], [394, 566, 18]].map(([cx, cy, r]) => (
+        <g key={cx}>
+          <circle cx={cx} cy={cy} r={r} fill={P.tree} />
+          <circle cx={cx - r * 0.25} cy={cy - r * 0.25} r={r * 0.55} fill={P.treeDark} opacity=".55" />
+        </g>
+      ))}
+      <rect x="562" y="424" width="56" height="12" rx="6" fill={P.edge} />
+      <rect x="404" y="448" width="12" height="44" rx="6" fill={P.edge} />
 
       {/* 상태별 강조 구역 */}
       <rect className={styles.zDesks} x="130" y="640" width="330" height="160" />
       <rect className={styles.zDesks} x="540" y="640" width="330" height="160" />
       <rect className={styles.zDesks} x="680" y="470" width="190" height="170" />
-      <rect className={styles.zNas} x="680" y="320" width="190" height="150" />
-      <rect className={styles.zAnchae} x="130" y="110" width="740" height="210" />
+      <rect className={styles.zNas} x="130" y="110" width="740" height="210" />
       <rect className={styles.zExec} x="130" y="320" width="190" height="150" />
 
-      {/* 마당: 소나무, 평상, 디딤돌 */}
-      {range(360, 600, 34).map((y, i) => <ellipse key={y} cx={500 + (i % 2 ? 5 : -5)} cy={y} rx="15" ry="10" fill="#d3c7b0" stroke="#c2b59c" />)}
-      <ellipse cx="402" cy="402" rx="46" ry="42" fill="#000" opacity=".08" />
-      {[[392, 392, 40, C.pineDark], [372, 380, 22, C.pine], [408, 372, 20, C.pine], [412, 404, 22, C.pine], [380, 408, 18, C.pine], [384, 374, 10, C.pineLight], [410, 388, 9, C.pineLight], [398, 410, 8, C.pineLight]].map(([cx, cy, r, f]) => (
-        <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={r} fill={f as string} />
-      ))}
-      <rect x="552" y="388" width="76" height="46" fill="#c49a6c" stroke={C.wood} strokeWidth="2" />
-      <path d={range(562, 620, 9.5).map((x) => `M${x} 388V434`).join("")} stroke="#a47a4e" strokeWidth="1.2" />
-
-      {/* 안채 · 대청: 늘 켜 둔 AI PC */}
-      <circle cx="500" cy="208" r="74" fill="url(#hk-aiGlowPlan)" className={styles.aiGlow} />
-      <rect x="452" y="190" width="96" height="40" rx="3" fill={C.pillar} stroke={C.woodDark} strokeWidth="1.5" />
-      <rect x="474" y="194" width="44" height="7" rx="1.5" fill={C.ink2} />
-      <rect x="477" y="200" width="38" height="2.4" fill="#6f8ad6" />
-      <rect x="484" y="210" width="24" height="7" rx="1" fill="#efe8da" />
-      <rect x="526" y="196" width="16" height="26" rx="2" fill={C.ink2} />
-      <circle cx="534" cy="203" r="2.2" fill="#8fa6f0" className={styles.led} />
-      {/* 안방·건넌방 가구 */}
-      <rect x="150" y="128" width="70" height="24" fill={C.pillar} stroke={C.woodDark} />
-      <circle cx="172" cy="140" r="2" fill="#d9b25c" /><circle cx="198" cy="140" r="2" fill="#d9b25c" />
-      <rect x="780" y="128" width="72" height="22" fill={C.pillar} stroke={C.woodDark} />
-      <path d="M150 300l14-14 14 14 14-14 14 14" stroke={C.woodLight} strokeWidth="3" fill="none" />
-
-      {/* 임원실 */}
-      <rect x="140" y="332" width="14" height="124" fill={C.woodDark} />
-      <path d={range(340, 448, 12).map((y) => `M142 ${y}H152`).join("")} stroke="#c9a77f" strokeWidth="5" />
-      <rect x="183" y="382" width="84" height="36" rx="2" fill={C.pillar} stroke={C.woodDark} strokeWidth="1.5" />
-      <rect x="208" y="384" width="34" height="6" rx="1.5" fill={C.ink2} />
-      <rect x="211" y="389" width="28" height="2" fill="#6f8ad6" />
-      <rect x="214" y="348" width="22" height="18" rx="5" fill="#4b4f57" />
-
-      {/* 회의실 */}
-      <rect x="160" y="533" width="110" height="44" rx="8" fill="#c9a77f" stroke={C.wood} strokeWidth="1.5" />
-      {MEETING_SEATS.map((s) => <rect key={s} x={NODES[s][0] - 8} y={NODES[s][1] - 7} width="16" height="14" rx="4" fill="#80848c" />)}
-
-      {/* 문서고: NAS와 문서함 */}
-      <rect x="836" y="338" width="30" height="88" rx="2" fill={C.ink2} />
-      {[352, 368, 384, 400, 416].map((y, i) => (
-        <g key={y}>
-          <rect x="840" y={y - 5} width="22" height="10" fill="#3a3d44" />
-          <circle cx="857" cy={y} r="1.8" fill={i % 2 ? "#e0b13b" : "#6fd08c"} className={styles.led} style={{ animationDelay: i * 0.37 + "s" }} />
-        </g>
-      ))}
-      {[700, 736, 772].map((x) => (
+      {/* 가장 안쪽: 문서 보관 (NAS + 공유 폴더) */}
+      <circle cx={NAS[0]} cy={NAS[1] - 40} r="80" fill="url(#hk-nasGlow)" className={styles.nasGlow} />
+      {[456, 500, 544].map((x, i) => (
         <g key={x}>
-          <rect x={x} y="330" width="32" height="22" fill="#b79a74" stroke={C.wood} />
-          <path d={`M${x + 8} 330V352M${x + 16} 330V352M${x + 24} 330V352`} stroke={C.wood} />
+          <rect x={x - 17} y="150" width="34" height="74" rx="4" fill={P.wall} />
+          {[164, 180, 196, 212].map((y, k) => (
+            <g key={y}>
+              <rect x={x - 12} y={y - 4} width="24" height="8" rx="1.5" fill="#3f3f46" />
+              <circle cx={x + 8} cy={y} r="1.8" fill={(i + k) % 3 ? "#4ade80" : "#8ea8ff"} className={styles.led} style={{ animationDelay: (i * 4 + k) * 0.23 + "s" }} />
+            </g>
+          ))}
         </g>
       ))}
-      <text className={styles.tag} x="851" y="442" textAnchor="middle">NAS</text>
-
-      {/* 책상들 */}
-      {DESKS.map(({ seat, x, y, monitor }) => (
-        <g key={seat} data-desk={seat} data-on={occupied.has(seat)} className={styles.desk}>
-          <rect x={NODES[seat][0] - 8} y={NODES[seat][1] - 7} width="16" height="14" rx="4" fill="#80848c" />
-          <rect x={x - 30} y={y - 12} width="60" height="24" rx="2" fill="#c9a77f" stroke={C.wood} strokeWidth="1.2" />
-          <rect x={x - 13} y={y + monitor * 7 - 2.5} width="26" height="5" rx="1" fill={C.ink2} />
-          <rect className={styles.screen} x={x - 11} y={y + monitor * 7 - (monitor > 0 ? 2.5 : 0.2)} width="22" height="2.6" />
-          <rect x={x - 8} y={y - monitor * 3 - 2.5} width="16" height="5" rx="1" fill="#efe8da" />
+      {[[150, 128], [150, 176], [150, 224], [780, 128], [780, 176], [780, 224]].map(([x, y]) => (
+        <g key={`${x}-${y}`}>
+          <rect x={x} y={y} width="72" height="32" rx="4" fill={P.furniture} stroke={P.edge} />
+          <path d={`M${x + 18} ${y + 4}V${y + 28}M${x + 36} ${y + 4}V${y + 28}M${x + 54} ${y + 4}V${y + 28}`} stroke={P.edge} />
         </g>
       ))}
 
-      {/* 벽, 기둥, 문 */}
-      <path d={WALLS} stroke={C.ink2} strokeWidth="5" fill="none" />
-      <path d="M370 320H630" stroke={C.woodLight} strokeWidth="2" strokeDasharray="10 4" />
-      <path d="M326 320H364M636 320H674M680 380V420M680 540V580M320 535V575M460 705V735M540 705V735" stroke={C.woodLight} strokeWidth="1.5" />
-      {PILLAR_DOTS.map(([x, y]) => <rect key={`${x}-${y}`} x={x - 5.5} y={y - 5.5} width="11" height="11" fill={C.woodDark} />)}
-      <path d="M104 84H896V826H104ZM346 346V614H654V346Z" stroke={C.wood} strokeWidth="1.5" strokeDasharray="9 7" fill="none" opacity=".45" />
-      {/* 임원실 문: 권한 단계에서 닫힌다 */}
+      {/* 임원실 · 회의실 · 라운지 */}
+      <rect x="140" y="334" width="16" height="120" rx="3" fill={P.furniture} stroke={P.edge} />
+      <rect x="160" y="533" width="110" height="44" rx="10" fill={P.furniture} stroke={P.edge} />
+      {MEETING_SEATS.map((s) => <circle key={s} cx={NODES[s][0]} cy={NODES[s][1]} r="7" fill={P.edge} />)}
+      <rect x="696" y="330" width="120" height="20" rx="4" fill={P.furniture} stroke={P.edge} />
+      <rect x="828" y="330" width="26" height="22" rx="4" fill={P.wall} />
+      <circle cx="790" cy="430" r="16" fill={P.furniture} stroke={P.edge} />
+
+      {/* NAS → 유휴 PC 문서 흐름 (유휴일 때만) */}
+      <g className={styles.feeds}>
+        {DESKS.map((d) => <path key={d.seat} data-feed={d.seat} d={feedPath(ringAt(d))} className={styles.feed} />)}
+      </g>
+
+      {/* 책상 = 계산 노드. data-on: 주인이 앉아 있음, data-idle: 자리를 비워 작업 중 */}
+      {DESKS.map((d) => {
+        const exec = d.seat === "seatX";
+        const w = exec ? 84 : 60;
+        const h = exec ? 34 : 24;
+        const [rx, ry] = ringAt(d);
+        return (
+          <g key={d.seat} data-desk={d.seat} data-on="true" data-idle="false" className={styles.desk}>
+            <circle cx={d.x} cy={d.y} r="32" className={styles.halo} />
+            <circle cx={NODES[d.seat][0]} cy={NODES[d.seat][1]} r="7.5" fill={P.edge} />
+            <rect x={d.x - w / 2} y={d.y - h / 2} width={w} height={h} rx="4" fill="#f4f4f5" stroke={P.edge} strokeWidth="1.2" />
+            <rect x={d.x - 14} y={d.y + d.monitor * (h / 2 - 5) - 2.5} width="28" height="5" rx="1.5" fill={P.wall} />
+            <rect className={styles.screen} x={d.x - 12} y={d.y + d.monitor * (h / 2 - 5) - 1} width="24" height="2.4" rx="1" />
+            <circle cx={rx} cy={ry} r="7" className={styles.ringTrack} />
+            <circle data-ring="" cx={rx} cy={ry} r="7" className={styles.ring} strokeDasharray="0 44" transform={`rotate(-90 ${rx} ${ry})`} />
+          </g>
+        );
+      })}
+
+      {/* 벽과 대지 경계 */}
+      <path d={WALLS} stroke={P.wall} strokeWidth="4" fill="none" />
       <g className={styles.execDoors}>
-        <rect className={styles.doorA} x="317" y="380" width="6" height="21" fill={C.wood} />
-        <rect className={styles.doorB} x="317" y="399" width="6" height="21" fill={C.wood} />
+        <rect className={styles.doorA} x="318" y="380" width="4" height="21" fill={P.wall} />
+        <rect className={styles.doorB} x="318" y="399" width="4" height="21" fill={P.wall} />
       </g>
+      <path d={BOUNDARY} stroke="#d4d4d4" strokeWidth="5" fill="none" strokeLinecap="round" />
+      <path className={styles.wallGlow} d={BOUNDARY} pathLength="100" />
 
-      {/* 담장과 대문 */}
-      <path d="M470 872H48V48H952V872H530" stroke="#c9b48f" strokeWidth="22" fill="none" />
-      <path d="M470 872H48V48H952V872H530" stroke={C.tile} strokeWidth="14" fill="none" />
-      <path d="M470 872H48V48H952V872H530" stroke={C.tileHi} strokeWidth="14" strokeDasharray="2 4.6" fill="none" />
-      <path d="M470 872H48V48H952V872H530" stroke={C.tileLo} strokeWidth="2.4" fill="none" />
-      <path className={styles.wallGlow} d="M470 872H48V48H952V872H530" pathLength="100" />
-      <rect x="456" y="856" width="88" height="32" fill={C.tile} />
-      <path d={range(460, 540, 5).map((x) => `M${x} 857V887`).join("")} stroke={C.tileHi} strokeWidth="2" />
-      <rect x="456" y="870" width="88" height="4" fill={C.tileLo} />
+      {/* 라벨: 작은 회색 고딕 */}
+      <Label x={500} y={300}>문서 보관 · NAS</Label>
+      <Label x={186} y={292}>공유 폴더</Label>
+      <Label x={816} y={292}>공유 폴더</Label>
+      <Label x={225} y={458}>임원실</Label>
+      <Label x={225} y={628}>회의실</Label>
+      <Label x={775} y={458}>라운지</Label>
+      <Label x={775} y={498}>업무 공간</Label>
+      <Label x={295} y={832}>업무 공간</Label>
+      <Label x={705} y={832}>업무 공간</Label>
+      <Label x={500} y={896}>입구</Label>
 
-      {/* 라벨 */}
-      <g className={styles.labels}>
-        <text x="500" y="146" textAnchor="middle"><tspan className={styles.labelKo}>안채</tspan><tspan dx="8">AI PC</tspan></text>
-        <text x="225" y="458" textAnchor="middle"><tspan className={styles.labelKo}>사랑채</tspan><tspan dx="6">임원실</tspan></text>
-        <text x="225" y="626" textAnchor="middle">회의실</text>
-        <text x="760" y="460" textAnchor="middle"><tspan className={styles.labelKo}>곳간</tspan><tspan dx="6">문서고</tspan></text>
-        <text x="775" y="500" textAnchor="middle">업무실</text>
-        <text x="295" y="842" textAnchor="middle"><tspan className={styles.labelKo}>행랑채</tspan><tspan dx="6">업무 공간</tspan></text>
-        <text x="705" y="842" textAnchor="middle"><tspan className={styles.labelKo}>행랑채</tspan><tspan dx="6">업무 공간</tspan></text>
-        <text x="610" y="600" textAnchor="middle" className={styles.labelKo}>마당</text>
-        <text x="500" y="912" textAnchor="middle" className={styles.labelKo}>대문</text>
-        <text x="130" y="30" textAnchor="middle" className={styles.labelKo}>담장</text>
-      </g>
-
-      {/* 1단계: 흩어진 문서 + 막힌 외부 AI */}
+      {/* 1단계: 흩어진 문서, 막힌 외부 AI와 전용 서버 */}
       <g className={styles.docs}>
         {DOCS.map(([x, y, kind], i) => (
-          <g key={i} transform={`translate(${x} ${y}) scale(1.45)`}>
+          <g key={i} transform={`translate(${x} ${y}) scale(1.4)`}>
             <g className={styles.doc} style={{ animationDelay: (i % 5) * -0.6 + "s" }}>
-              <path d="M-8-10H4L9-5V10H-8Z" fill="#fffdf8" stroke={C.wood} strokeWidth="1.3" />
-              <path d="M4-10V-5H9" fill="none" stroke={C.wood} strokeWidth="1.1" />
-              <rect x="-8" y="1" width="17" height="6" fill={kind === "HWP" ? C.indigo : kind === "XLS" ? "#3d6b4f" : C.vermilion} />
+              <path d="M-8-10H4L9-5V10H-8Z" fill="#fff" stroke="#a3a3a3" strokeWidth="1.2" />
+              <rect x="-8" y="1" width="17" height="6" fill={kind === "HWP" ? P.accent : kind === "XLS" ? "#15803d" : "#b91c1c"} />
               <text x="0.5" y="6.1" textAnchor="middle" className={styles.docKind}>{kind}</text>
             </g>
           </g>
         ))}
       </g>
       <g className={styles.cloud}>
-        <path d="M846 372L952 300" stroke={C.vermilion} strokeWidth="2.5" strokeDasharray="6 6" />
-        <path d="M968 290L1022 254" stroke="#9c958a" strokeWidth="2" strokeDasharray="3 7" />
-        <path d="M1028 262a24 24 0 0 1 8-46 32 32 0 0 1 60-6 22 22 0 0 1 26 30 18 18 0 0 1-6 22Z" fill="#fbf8f2" stroke="#8d877c" strokeWidth="2.5" />
-        <text x="1074" y="248" textAnchor="middle" className={styles.cloudText}>외부 AI</text>
-        <circle cx="952" cy="300" r="15" fill={C.vermilion} />
-        <path d="M945 293l14 14M959 293l-14 14" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
+        <path d="M846 372L952 300" stroke="#737373" strokeWidth="2" strokeDasharray="5 6" />
+        <path d="M1028 262a24 24 0 0 1 8-46 32 32 0 0 1 60-6 22 22 0 0 1 26 30 18 18 0 0 1-6 22Z" fill="#fff" stroke="#a3a3a3" strokeWidth="2" />
+        <text x="1074" y="248" textAnchor="middle" className={styles.outsideText}>외부 AI</text>
+        <circle cx="952" cy="300" r="14" fill={P.wall} />
+        <path d="M946 294l12 12M958 294l-12 12" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" />
+      </g>
+      <g className={styles.server}>
+        <rect x="1046" y="540" width="56" height="84" rx="6" fill="#fff" stroke="#a3a3a3" strokeWidth="2" />
+        {[560, 580, 600].map((y) => <rect key={y} x="1056" y={y - 5} width="36" height="10" rx="2" fill="#e5e5e5" />)}
+        <path d="M1036 640L1112 524" stroke={P.wall} strokeWidth="3" strokeLinecap="round" />
+        <text x="1074" y="654" textAnchor="middle" className={styles.outsideText}>전용 AI 서버</text>
       </g>
 
-      {/* 2단계: 문서가 안채로 모인다 */}
-      <g className={styles.flows}>
-        {FLOWS.map((d) => <path key={d} d={d} className={styles.flowBase} />)}
-        {FLOWS.map((d) => <path key={d} d={d} className={styles.flow} />)}
-      </g>
+      {/* 자리로 돌아오면 작업을 다른 유휴 PC로 넘긴다 */}
+      {[0, 1, 2].map((k) => (
+        <g key={k} data-handoff="" visibility="hidden" className={styles.handoff}>
+          <line x1="0" y1="0" x2="0" y2="0" />
+          <circle r="4.5" />
+        </g>
+      ))}
 
-      {/* 3단계: 질문이 안채에 갔다가 허락된 문서만 들고 돌아온다 */}
+      {/* 3단계: 질문이 유휴 PC에 갔다가 허락된 문서만 들고 돌아온다 */}
       <g className={styles.ask}>
-        <path data-el="askPath" d="M285 680C290 520 400 300 486 224" className={styles.askPath} />
+        <path data-el="askPath" d="M285 676Q300 560 400 560" className={styles.askPath} />
         <g className={styles.lock} transform="translate(320 400)">
           <g className={styles.lockIcon}>
-            <circle r="17" fill={C.vermilion} />
-            <path d="M-5.5-2v-4a5.5 5.5 0 0 1 11 0v4" stroke="#fff" strokeWidth="2.6" fill="none" />
-            <rect x="-8" y="-2.5" width="16" height="12" rx="2" fill="#fff" />
+            <circle r="15" fill={P.wall} />
+            <path d="M-5-2v-3.5a5 5 0 0 1 10 0V-2" stroke="#fff" strokeWidth="2.4" fill="none" />
+            <rect x="-7.5" y="-2.5" width="15" height="11" rx="2" fill="#fff" />
           </g>
         </g>
-        <g data-el="packet" transform="translate(285 680)">
+        <g data-el="packet" transform="translate(285 676)">
           <g data-el="packetQ">
-            <circle r="11" fill={C.indigo} stroke="#fff" strokeWidth="2.5" />
+            <circle r="11" fill={P.accent} stroke="#fff" strokeWidth="2.5" />
             <text y="4.6" textAnchor="middle" className={styles.packetText}>?</text>
           </g>
           <g data-el="packetA" visibility="hidden">
-            <path d="M-9-11H4L10-5V11H-9Z" fill="#fff" stroke={C.indigo} strokeWidth="2.2" />
-            <path d="M-4 1l3 3 6-7" stroke="#3d6b4f" strokeWidth="2.6" fill="none" strokeLinecap="round" />
+            <path d="M-9-11H4L10-5V11H-9Z" fill="#fff" stroke={P.accent} strokeWidth="2.2" />
+            <path d="M-4 1l3 3 6-7" stroke={P.accent} strokeWidth="2.6" fill="none" strokeLinecap="round" />
           </g>
         </g>
       </g>
@@ -443,40 +419,26 @@ export default function HanokScene() {
           <stop offset="0" stopColor="#1f2024" />
           <stop offset="1" stopColor="#35322d" />
         </linearGradient>
-        <radialGradient id="hk-aiGlow">
-          <stop offset="0" stopColor="#8fa6f0" stopOpacity=".75" />
-          <stop offset=".5" stopColor="#5d7bd0" stopOpacity=".25" />
-          <stop offset="1" stopColor="#5d7bd0" stopOpacity="0" />
+        <radialGradient id="hk-glow">
+          <stop offset="0" stopColor="#7d9bff" stopOpacity=".6" />
+          <stop offset=".55" stopColor="#4f78ff" stopOpacity=".18" />
+          <stop offset="1" stopColor="#4f78ff" stopOpacity="0" />
         </radialGradient>
-        <radialGradient id="hk-aiGlowPlan">
-          <stop offset="0" stopColor="#b8432c" stopOpacity=".28" />
-          <stop offset=".6" stopColor="#b8432c" stopOpacity=".1" />
-          <stop offset="1" stopColor="#b8432c" stopOpacity="0" />
+        <radialGradient id="hk-nasGlow">
+          <stop offset="0" stopColor="#2f5bea" stopOpacity=".16" />
+          <stop offset="1" stopColor="#2f5bea" stopOpacity="0" />
         </radialGradient>
         <pattern id="hk-lattice" width="5.5" height="10" patternUnits="userSpaceOnUse">
           <rect x="2.2" width="1.2" height="10" fill="#c29a70" />
         </pattern>
-        <pattern id="hk-maru" width="52" height="26" patternUnits="userSpaceOnUse">
-          <rect width="52" height="26" fill="#dcc39d" />
-          <path d="M0 .5H52M.5 0V26M26 0V26M0 13H26M26 6.5H52M26 19.5H52" stroke="#c4a67c" strokeWidth="1" />
-        </pattern>
-        <pattern id="hk-gravel" width="18" height="18" patternUnits="userSpaceOnUse">
-          <rect width="18" height="18" fill="#ebe1cc" />
-          <circle cx="4" cy="5" r="1" fill="#d5c8ae" />
-          <circle cx="13" cy="12" r="1.1" fill="#d5c8ae" />
-        </pattern>
-        <pattern id="hk-grid" width="40" height="40" patternUnits="userSpaceOnUse">
-          <path d="M40 0H0V40" fill="none" stroke="#7a4e2d" strokeOpacity=".09" strokeWidth="1" />
-        </pattern>
         <pattern id="hk-hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-          <rect width="3" height="10" fill="#b8432c" fillOpacity=".28" />
+          <rect width="2.5" height="10" fill="#27272a" fillOpacity=".14" />
         </pattern>
         <clipPath id="hk-clipFace"><path d={ROOF_FACE} /></clipPath>
         <clipPath id="hk-clipL"><rect x="-200" y="300" width="700.8" height="400" /></clipPath>
         <clipPath id="hk-clipR"><rect x="499.2" y="300" width="700" height="400" /></clipPath>
         <Roof />
       </defs>
-      <rect x="-3000" y="-3000" width="7000" height="7000" fill="url(#hk-grid)" />
       <g data-el="plan" opacity="0" transform={`matrix(1 0 0 0.001 0 ${GROUND * 0.999})`}>
         <Plan />
       </g>

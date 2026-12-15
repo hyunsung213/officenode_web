@@ -1,13 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Noto_Serif_KR } from "next/font/google";
 import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "./globals.css";
 
-const serif = Noto_Serif_KR({ weight: ["700"], display: "swap", preload: false, variable: "--font-serif" });
-
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://officenode-web.vercel.app";
 const title = "안채 anchaeai | 회사의 가장 안쪽에 두는 AI";
-const description = "추가 서버 없이 늘 켜 두는 사무실 PC 한 대에 설치하는 온프레미스 AI. 회사 문서는 사내망 밖으로 나가지 않고, 권한에 맞는 문서만 찾아 원문 근거와 함께 답합니다.";
+const description = "추가 서버 없이, 자리를 비운 사무실 PC의 유휴 자원을 모아 회사 문서를 읽고 AI 답변을 만듭니다. 권한에 맞는 문서만 원문 근거와 함께, 사내망 밖으로는 내보내지 않습니다.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -25,14 +22,14 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f4eee2",
+  themeColor: "#fafafa",
   width: "device-width",
   initialScale: 1,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ko" className={serif.variable}>
+    <html lang="ko">
       <body>{children}</body>
     </html>
   );

@@ -5,7 +5,7 @@ import { ArrowUpRight, Menu, X } from "lucide-react";
 import Brand from "./Brand";
 
 const menu = [
-  ["#home", "안채 이야기"],
+  ["#home", "소개"],
   ["#fluid-compute", "작동 원리"],
   ["#simulator", "AI 체험"],
   ["#faq", "자주 묻는 질문"],
@@ -41,8 +41,8 @@ export default function Navbar() {
         if ((e.target as Element).closest("a")) setOpen(false);
       }}>
         <Brand />
-        <a className="btn btn-ink contact-link" href="#contact">
-          도입 문의 <ArrowUpRight size={17} />
+        <a className="btn btn-primary btn-sm contact-link" href="#contact">
+          도입 문의 <ArrowUpRight size={16} />
         </a>
         <button
           className="menu-toggle icon-btn"

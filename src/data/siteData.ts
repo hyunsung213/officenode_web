@@ -113,7 +113,7 @@ export const FAQ_ITEMS = [
   {
     id: "deployment",
     q: "기존 PC 한 대로도 시작할 수 있나요?",
-    a: "네. 작은 팀이라면 항상 켜 둘 사무실 PC 한 대에 anchaeai를 설치해 시작할 수 있어요. 메인 PC에서 AI 모델을 실행하고 검색을 관리합니다. 다른 직원은 사내 주소를 브라우저로 열어 사용합니다.",
+    a: "네. 작은 팀이라면 늘 켜 두는 사무실 PC 한 대에 anchaeai를 설치해 시작할 수 있어요. 추가 서버는 필요 없고, 인원과 문서가 늘면 자리를 비운 다른 사무실 PC의 유휴 자원도 함께 써서 문서 읽기와 AI 작업을 나눠 처리합니다. 다른 직원은 사내 주소를 브라우저로 열어 사용합니다.",
     details: [
       "1~5명 · 4코어 CPU, 메모리 16GB, SSD 여유 공간 100GB 이상의 PC로 경량 모델을 실행할 수 있어요.",
       "10~30명 · 메모리 16~32GB, GPU 메모리 8~12GB, SSD 512GB~1TB 구성을 권장해요.",
@@ -153,8 +153,8 @@ export const STORY_INTRO = {
   name: "안채",
   latin: "anchaeai",
   slogan: "회사의 가장 안쪽에 두는 AI",
-  lead: "추가 서버 없이, 지금 쓰는 사무실 PC 한 대로.\n회사 문서는 담장 밖으로 나가지 않습니다.",
-  hint: "스크롤해서 안채 안으로",
+  lead: "추가 서버 없이, 지금 있는 사무실 PC로.\n회사 문서는 사내망 밖으로 나가지 않습니다.",
+  hint: "스크롤해서 안으로",
 };
 
 const storySource = SIM_SCENARIOS[0].sources[0];
@@ -163,18 +163,18 @@ export const STORY_STEPS = [
   {
     id: "problem",
     tick: "문제",
-    kicker: "지금 우리 사무실",
-    title: "문서는 쌓이는데,\n찾는 건 여전히 사람 몫.",
-    body: "한글·엑셀·PDF가 NAS와 각자의 PC에 흩어져 있습니다. 외부 AI에 올리자니 회사 기밀이 걸립니다.",
+    kicker: "문제",
+    title: "AI를 쓰려면 서버를 사거나,\n문서를 밖으로 보내야 했습니다.",
+    body: "한글·엑셀·PDF는 NAS와 각자의 PC에 흩어져 있습니다. 전용 AI 서버는 작은 회사에 부담이고, 외부 AI에 올리기엔 회사 기밀이 걸립니다.",
     formats: ["HWP·HWPX", "Excel", "Word", "PPT", "PDF", "스캔본(OCR)"],
-    formatsNote: "안채가 읽는 문서 형식",
+    formatsNote: "읽을 수 있는 문서",
   },
   {
-    id: "one-pc",
-    tick: "안채 한 칸",
-    kicker: "추가 서버 없이",
-    title: "사무실 PC 한 대가\n안채가 됩니다.",
-    body: "늘 켜 두는 PC에 설치하고 NAS·공유 폴더를 읽기 전용으로 연결하세요. 문서 읽기·검색·답변 생성이 모두 담장 안에서 끝납니다.",
+    id: "idle-pc",
+    tick: "유휴 PC",
+    kicker: "추가 서버 0대",
+    title: "자리를 비운 PC가\nAI가 됩니다.",
+    body: "회의·외근·퇴근으로 비어 있는 사무실 PC의 유휴 자원을 모아 문서를 읽고, 색인하고, AI 답변을 만듭니다. 주인이 자리로 돌아오면 작업은 다른 유휴 PC로 넘어갑니다.",
     stats: [
       { value: "557,690건", label: "색인한 문서" },
       { value: "약 0.81초", label: "10명 동시 검색" },
@@ -183,21 +183,21 @@ export const STORY_STEPS = [
   },
   {
     id: "permission",
-    tick: "권한대로",
+    tick: "권한",
     kicker: "권한대로",
     title: "볼 수 있는 사람에게,\n볼 수 있는 문서만.",
-    body: "폴더 권한과 부서·직급 정책을 그대로 따릅니다. 열 수 없는 문서는 검색 결과에도, 답변의 근거에도 들어가지 않습니다.",
+    body: "질문은 유휴 PC들이 나눠 처리하되 폴더 권한과 부서·직급 정책을 그대로 따릅니다. 열 수 없는 문서는 검색 결과에도, 답변의 근거에도 들어가지 않습니다.",
     asker: "품질팀 사원의 질문",
     checks: [
-      { label: "전사공용 · 복리후생 규정", allowed: true },
+      { label: "전사 공용 · 복리후생 규정", allowed: true },
       { label: "임원실 · 직급별 연봉표", allowed: false },
     ],
   },
   {
-    id: "boundary",
-    tick: "담장 안",
+    id: "on-premise",
+    tick: "사내망",
     kicker: "원문 근거까지",
-    title: "담장 밖으로는\n한 줄도 나가지 않습니다.",
+    title: "사내망 밖으로는\n한 줄도 나가지 않습니다.",
     body: "답변마다 원문 파일·페이지·근거 문장을 함께 보여 줍니다. 인터넷이 끊겨도 사내망에서 그대로 동작합니다.",
     source: {
       file: storySource.title,
