@@ -146,3 +146,63 @@ export const FAQ_ITEMS = [
     a: "네. 도입 문의를 통해 무료 시연이나 소규모 파일럿을 신청하세요. 사용하실 PC와 문서 종류를 확인한 뒤 사내에서 시험할 폴더의 범위와 일정을 함께 정합니다. 문의할 때 실제 파일이나 기밀 내용은 보내지 않으셔도 됩니다.",
   },
 ];
+
+/* ── 첫 화면 스크롤 이야기 (HanokStory) ─────────────────────────────
+   문구만 고치면 화면에 그대로 반영됩니다. title의 \n은 줄바꿈입니다. */
+export const STORY_INTRO = {
+  name: "안채",
+  latin: "anchaeai",
+  slogan: "회사의 가장 안쪽에 두는 AI",
+  lead: "추가 서버 없이, 지금 쓰는 사무실 PC 한 대로.\n회사 문서는 담장 밖으로 나가지 않습니다.",
+  hint: "스크롤해서 안채 안으로",
+};
+
+const storySource = SIM_SCENARIOS[0].sources[0];
+
+export const STORY_STEPS = [
+  {
+    id: "problem",
+    tick: "문제",
+    kicker: "지금 우리 사무실",
+    title: "문서는 쌓이는데,\n찾는 건 여전히 사람 몫.",
+    body: "한글·엑셀·PDF가 NAS와 각자의 PC에 흩어져 있습니다. 외부 AI에 올리자니 회사 기밀이 걸립니다.",
+    formats: ["HWP·HWPX", "Excel", "Word", "PPT", "PDF", "스캔본(OCR)"],
+    formatsNote: "안채가 읽는 문서 형식",
+  },
+  {
+    id: "one-pc",
+    tick: "안채 한 칸",
+    kicker: "추가 서버 없이",
+    title: "사무실 PC 한 대가\n안채가 됩니다.",
+    body: "늘 켜 두는 PC에 설치하고 NAS·공유 폴더를 읽기 전용으로 연결하세요. 문서 읽기·검색·답변 생성이 모두 담장 안에서 끝납니다.",
+    stats: [
+      { value: "557,690건", label: "색인한 문서" },
+      { value: "약 0.81초", label: "10명 동시 검색" },
+    ],
+    note: "시험 환경: RTX 3050 PC 3대, 답변 생성을 뺀 검색 시간 기준",
+  },
+  {
+    id: "permission",
+    tick: "권한대로",
+    kicker: "권한대로",
+    title: "볼 수 있는 사람에게,\n볼 수 있는 문서만.",
+    body: "폴더 권한과 부서·직급 정책을 그대로 따릅니다. 열 수 없는 문서는 검색 결과에도, 답변의 근거에도 들어가지 않습니다.",
+    asker: "품질팀 사원의 질문",
+    checks: [
+      { label: "전사공용 · 복리후생 규정", allowed: true },
+      { label: "임원실 · 직급별 연봉표", allowed: false },
+    ],
+  },
+  {
+    id: "boundary",
+    tick: "담장 안",
+    kicker: "원문 근거까지",
+    title: "담장 밖으로는\n한 줄도 나가지 않습니다.",
+    body: "답변마다 원문 파일·페이지·근거 문장을 함께 보여 줍니다. 인터넷이 끊겨도 사내망에서 그대로 동작합니다.",
+    source: {
+      file: storySource.title,
+      location: storySource.location,
+      quote: storySource.highlightedText,
+    },
+  },
+];

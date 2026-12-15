@@ -1,78 +1,74 @@
-.layout { display: grid; grid-template-columns: 39% 53%; justify-content: space-between; align-items: center; }
+.layout { display: grid; grid-template-columns: 38% 56%; justify-content: space-between; align-items: center; }
 .scene {
-  --screen: var(--blue);
-  color: var(--ink);
-  background: linear-gradient(#f0e8d8, #faf7f1);
+  --screen: var(--indigo);
+  padding: 34px 5% 32px;
   text-align: center;
-  padding: 38px 5% 35px;
-  border-radius: 36px;
   transition: background-color .4s, color .4s;
 }
 .scene[data-night="true"] {
-  background: radial-gradient(ellipse at top, #2b3670, #13162b 80%);
-  color: #fff;
-  --screen: #6d84e0;
+  --screen: #7f96e0;
+  background: var(--ink-2);
+  color: var(--paper);
+  outline-color: rgb(250 247 240 / .18);
 }
 .times {
-  display: inline-flex;
-  padding: 4px;
-  background: #ffffffa8;
-  border-radius: 36px;
+  display: inline-grid;
+  grid-auto-flow: column;
+  border: 1px solid var(--wood);
+  background: var(--paper);
 }
 .times button, .trigger {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 7px;
-  border-radius: 24px;
-  padding: 10px 17px;
-  font-weight: 670;
+  padding: 10px 18px;
   font-size: 15px;
-  color: #3d404a;
+  font-weight: 650;
+  color: var(--ink);
   transition: background .2s, color .2s;
 }
-.times button[aria-pressed="true"] { background: var(--ink); color: white; }
-.devices { display: flex; margin: 54px 0 35px; }
+.times button + button { border-left: 1px solid var(--wood); }
+.times button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.times button:not([aria-pressed="true"]):hover { background: var(--hanji); }
+
+.devices { display: flex; margin: 50px 0 32px; }
 .pc { flex: 1; display: grid; justify-items: center; }
-.pc b { margin-top: 25px; font-size: 17px; }
-.pc > span { font-size: 14px; opacity: .8; }
-.meter { width: 54%; height: 5px; border-radius: 12px; margin-top: 12px; background: #8c877b33; }
-.meter div { height: 100%; border-radius: inherit; background: var(--screen); transition: width .6s ease; }
+.pc b { margin-top: 26px; font-size: 16.5px; font-weight: 700; }
+.pc > span { margin-top: 2px; font-size: 14px; color: var(--muted); }
+.scene[data-night="true"] .pc > span { color: #c9bfae; }
+.meter { width: 56%; height: 4px; margin-top: 12px; background: rgb(122 78 45 / .2); }
+.meter div { height: 100%; background: var(--vermilion); transition: width .6s ease; }
+.scene[data-night="true"] .meter div { background: var(--vermilion-light); }
 .monitor {
-  width: 64%;
-  aspect-ratio: 1.48;
   position: relative;
   display: grid;
   place-items: center;
-  background: linear-gradient(155deg, #8396e6, var(--screen) 65%);
-  color: white;
-  border-radius: 13%;
-  border: clamp(4px, .5vw, 7px) solid #fff;
-  box-shadow: 0 4px 0 #d9cfbd, 0 10px 20px #27305a25;
+  width: 64%;
+  aspect-ratio: 1.5;
+  background: linear-gradient(160deg, #5b74c9, var(--screen) 70%);
+  color: #fff;
+  border: clamp(4px, .5vw, 7px) solid var(--ink-2);
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px var(--wood) inset;
 }
 .monitor::before, .monitor::after {
   content: "";
   position: absolute;
-  top: calc(100% + 10px);
-  background: #c4b9a5;
-  width: 23%;
+  top: calc(100% + 7px);
+  width: 16%;
   height: 10px;
+  background: var(--wood);
 }
-.monitor::after {
-  top: calc(100% + 18px);
-  width: 53%;
-  height: 5px;
-  background: #fff;
-  border-radius: 5px;
-  box-shadow: 0 2px 0 #d9cfbd, 0 4px 8px #27305a21;
-}
-.pc[data-busy="true"] .monitor { background: #9297ab; }
+.monitor::after { top: calc(100% + 17px); width: 52%; height: 4px; background: var(--ink-2); }
+.pc[data-busy="true"] .monitor { background: #8d8779; }
 .smile {
+  position: relative;
   width: 30%;
   aspect-ratio: 1.15;
-  background: radial-gradient(ellipse 11% 20% at 12% 23%, white 90%, transparent),
-              radial-gradient(ellipse 11% 20% at 88% 23%, white 90%, transparent);
-  position: relative;
+  background:
+    radial-gradient(ellipse 11% 20% at 12% 23%, #fff 90%, transparent),
+    radial-gradient(ellipse 11% 20% at 88% 23%, #fff 90%, transparent);
   animation: nod 3s infinite ease-in-out;
 }
 .smile::after {
@@ -88,18 +84,27 @@
 .pc:nth-child(2) .smile { animation-delay: .45s; }
 .pc:last-child .smile { animation-delay: .9s; }
 @keyframes nod { 45%, 65% { transform: translateY(7%); } }
-.message { min-height: 3em; font-size: 16px; font-weight: 530; display: grid; place-content: center; text-wrap: balance; }
-.trigger { margin-top: 14px; padding-inline: 21px; min-height: 46px; background: white; color: var(--blue); box-shadow: 0 5px 17px #264c730e; }
-.trigger:hover { background: var(--blue); color: white; }
-@media(max-width: 1080px) {
+.message { display: grid; place-content: center; min-height: 3em; font-size: 16px; font-weight: 540; line-height: 1.55; text-wrap: balance; }
+.trigger {
+  margin-top: 16px;
+  min-height: 46px;
+  padding-inline: 20px;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+.trigger:hover { background: var(--ink); color: var(--paper); }
+.scene[data-night="true"] .trigger { color: var(--paper); }
+.scene[data-night="true"] .trigger:hover { background: var(--paper); color: var(--ink); }
+.scene[data-night="true"] :focus-visible { outline-color: var(--vermilion-light); }
+
+@media (max-width: 1080px) {
   .times button { font-size: 14px; padding: 10px 13px; }
 }
-@media(max-width: 850px) {
-  .layout { display: flex; flex-direction: column; gap: 36px; }
-  .scene { width: min(100%, 590px); }
+@media (max-width: 900px) {
+  .layout { display: flex; flex-direction: column; align-items: stretch; gap: 40px; }
+  .scene { width: min(100%, 600px); margin-inline: auto; }
 }
-@media(max-width: 520px) {
-  .scene { padding: 26px 10px; border-radius: 26px; }
+@media (max-width: 520px) {
+  .scene { padding: 24px 12px; outline-offset: -6px; }
   .devices { margin: 34px 0 22px; }
   .pc b { font-size: 14px; }
   .pc > span { font-size: 12px; }
@@ -108,4 +113,4 @@
   .message { padding: 0 8px; font-size: 14px; }
   .trigger { font-size: 14px; }
 }
-@media(max-width: 360px) { .times svg { display: none; } }
+@media (max-width: 360px) { .times svg { display: none; } }

@@ -26,19 +26,19 @@ export default function FluidSchedulerDemo() {
   }, [phase]);
 
   return (
-    <section id="fluid-compute" className="section">
+    <section id="fluid-compute" className="section plan-bg">
       <div className={"content " + styles.layout}>
         <div className="section-copy">
-          <p className="eyebrow">작동 원리</p>
+          <p className="eyebrow">작동 원리 · 문서 읽기</p>
           <h2>우리가 자리를 비우면<br /><em>PC가 일해요.</em></h2>
           <p className="description">
-            늘 켜 두는 사무실 PC 한 대에 anchaeai를 설치하고 공유 폴더를 연결하세요.
+            늘 켜 두는 사무실 PC 한 대에 안채를 설치하고 공유 폴더를 연결하세요.
           </p>
           <p className="description">
             문서가 많을 땐 다른 PC도 쉬는 시간에 문서를 나눠 읽습니다. 직원이 돌아오면 하던 일을 멈추고 다른 PC에 넘깁니다.
           </p>
         </div>
-        <div className={styles.scene} data-night={time === 2}>
+        <div className={styles.scene + " frame brackets"} data-night={time === 2}>
           <div className={styles.times} role="group" aria-label="시간대 선택">
             {times.map(({label, icon: Icon}, i) => (
               <button key={label} aria-pressed={time === i} onClick={() => { setTime(i); setPhase("idle"); }}>

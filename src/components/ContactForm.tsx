@@ -92,7 +92,7 @@ export default function ContactForm({ hasWebhook }: { hasWebhook: boolean }) {
               ))}
             </div>
           </details>
-          <button className="pill primary" type="submit">
+          <button className="btn btn-primary" type="submit">
             {busy ? "처리 중…" : hasWebhook ? "문의 보내기" : "이메일 문의서 만들기"} <ArrowRight size={19} />
           </button>
         </fieldset>
@@ -110,7 +110,7 @@ export default function ContactForm({ hasWebhook }: { hasWebhook: boolean }) {
             <>
               <h3>메일 앱에서 전송해 주세요.</h3>
               <p>아직 문의가 전송되지 않았습니다. 메일 앱이 열리지 않으면 내용을 복사해 {CONTACT_EMAIL}으로 보내 주세요.</p>
-              <a className="pill primary" href={"mailto:" + CONTACT_EMAIL + "?subject=" + encodeURIComponent(result.subject) + "&body=" + encodeURIComponent(result.summaryText)}>
+              <a className="btn btn-primary" href={"mailto:" + CONTACT_EMAIL + "?subject=" + encodeURIComponent(result.subject) + "&body=" + encodeURIComponent(result.summaryText)}>
                 메일 앱 열기 <ArrowUpRight size={19} />
               </a>
               <button className={styles.copy} onClick={() => copyInquiry(result.subject + "\n\n" + result.summaryText)}>

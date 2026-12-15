@@ -1,6 +1,5 @@
 import Navbar from "@/components/Navbar";
-import SectionScroll from "@/components/SectionScroll";
-import HeroSection from "@/components/HeroSection";
+import HanokStory from "@/components/HanokStory";
 import FluidSchedulerDemo from "@/components/FluidSchedulerDemo";
 import LiveProductSimulator from "@/components/LiveProductSimulator";
 import FaqContactSection from "@/components/FaqContactSection";
@@ -10,9 +9,8 @@ export default function HomePage() {
   return (
     <>
       <Navbar />
-      <SectionScroll />
       <main>
-        <HeroSection />
+        <HanokStory />
         <FluidSchedulerDemo />
         <LiveProductSimulator />
         <FaqContactSection />

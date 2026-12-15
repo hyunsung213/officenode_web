@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { ArrowUpRight, Check, ChevronDown, Copy, FileText, LockKeyhole, X } from "lucide-react";
 import { SIM_SCENARIOS, type SimSourceCard } from "@/data/siteData";
+import { LogoMark } from "./Brand";
 import styles from "./Simulator.module.css";
 
 export default function LiveProductSimulator() {
@@ -35,14 +36,14 @@ export default function LiveProductSimulator() {
         <div className="section-heading">
           <p className="eyebrow">AI 체험</p>
           <h2>이 답은 <em>어디서</em> 찾았을까요?</h2>
-          <p className="description">예시 질문을 고른 뒤, 답변 아래의 파일을 열어 보세요.</p>
+          <p className="description">예시 질문을 고른 뒤 답변 아래의 원문 파일을 열어 보세요. 열람 권한을 바꾸면 답도 달라집니다.</p>
         </div>
-        <div className={styles.window}>
+        <div className={styles.window + " frame brackets"}>
           <div className={styles.bar}>
-            <span>anchaeai</span>
+            <span className={styles.title}><LogoMark size={24} />안채 <small>사내 문서 검색</small></span>
             <label>
               <span>열람 권한</span>
-              <select aria-label="열람 권한" value={role} onChange={(e) => setRole(e.target.value)}>
+              <select name="role" aria-label="열람 권한" value={role} onChange={(e) => setRole(e.target.value)}>
                 <option value="staff">품질팀 사원</option>
                 <option value="exec">대표이사</option>
               </select>
@@ -85,7 +86,7 @@ export default function LiveProductSimulator() {
       <dialog ref={dialog} className={styles.source} aria-labelledby="source-title">
         <div className={styles.dialogBar}>
           <h3 id="source-title">원문 미리보기</h3>
-          <button className="circle" onClick={() => dialog.current?.close()} aria-label="원문 닫기"><X size={20} /></button>
+          <button className="icon-btn" onClick={() => dialog.current?.close()} aria-label="원문 닫기"><X size={20} /></button>
         </div>
         {source && (
           <>

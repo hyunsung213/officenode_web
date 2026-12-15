@@ -1,9 +1,8 @@
-.faq, .layout {
-  display: grid;
-  grid-template-columns: 37% 56%;
-  justify-content: space-between;
-}
-.questions { border-top: 1.5px solid var(--ink); }
+.faqSection { background: var(--paper); }
+.faq, .layout { display: grid; justify-content: space-between; }
+.faq { grid-template-columns: 36% 58%; align-items: start; }
+.faq :global(.section-copy) { position: sticky; top: calc(var(--nav-h) + 40px); }
+.questions { border-top: 2px solid var(--wood); box-shadow: 0 -5px 0 -4px var(--wood-light); }
 .questions details { border-bottom: 1px solid var(--line); }
 .questions summary, .optional summary {
   display: flex;
@@ -12,71 +11,95 @@
   gap: 12px;
   list-style: none;
 }
-.questions summary { padding: 24px 0; font-size: clamp(18px, 1.45vw, 22px); font-weight: 650; }
+.questions summary { position: relative; padding: 24px 0; font-size: clamp(17px, 1.4vw, 20.5px); font-weight: 650; transition: color .2s; }
 .questions summary::-webkit-details-marker, .optional summary::-webkit-details-marker { display: none; }
-.questions summary:hover, .questions details[open] summary { color: var(--blue); }
-.questions svg, .optional svg { flex-shrink: 0; transition: transform .3s; }
+.questions summary:hover { color: var(--vermilion-dark); }
+.questions details[open] summary { color: var(--ink); }
+.questions details[open] summary::before {
+  content: "";
+  position: absolute;
+  left: -18px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  margin-top: -4px;
+  background: var(--vermilion);
+}
+.questions svg, .optional svg { flex-shrink: 0; color: var(--wood); transition: transform .3s; }
 .questions details[open] svg, .optional[open] svg { transform: rotate(180deg); }
-.questions p, .questions ul { padding: 0 22px 24px 0; line-height: 1.72; color: var(--muted); font-size: 17px; }
-.questions ul { list-style: disc; padding-left: 20px; }
-.questions li + li { margin-top: 10px; }
+.questions p, .questions ul { padding: 0 22px 26px 0; color: var(--muted); font-size: 16.5px; line-height: 1.75; }
+.questions ul { display: grid; gap: 8px; padding-left: 0; }
+.questions li { padding-left: 16px; position: relative; }
+.questions li::before { content: ""; position: absolute; left: 0; top: .72em; width: 6px; height: 6px; border: 1px solid var(--wood); }
 
-.contact { background: linear-gradient(115deg, #dde3f4 0%, var(--paper) 100%); }
-.layout { align-items: center; grid-template-columns: 39% 51%; }
-.email { display: inline-flex; align-items: center; gap: 8px; color: var(--blue); font-weight: 670; font-size: 19px; margin-top: 28px; }
-.email:hover { text-decoration: underline; }
-.formWrap { background: white; border-radius: 28px; padding: clamp(26px, 3.15vw, 48px); box-shadow: 0 18px 55px #2c60850c; }
-.fields { display: flex; flex-direction: column; gap: 20px; }
+/* 도입 문의: 먹색 바탕, 담장 기와 경계 */
+.contact { padding-top: 0; background: var(--ink); color: var(--paper); }
+.giwa { margin-bottom: clamp(72px, 10vh, 120px); background-color: var(--paper); }
+.layout { grid-template-columns: 40% 52%; align-items: center; }
+.contact :global(.eyebrow) { color: #c9bfae; }
+.contact :global(.description) { color: #c9bfae; }
+.contact :focus-visible { outline-color: var(--vermilion-light); }
+.email { display: inline-flex; align-items: center; gap: 8px; margin-top: 28px; color: var(--vermilion-light); font-size: 18px; font-weight: 660; }
+.email:hover { text-decoration: underline; text-underline-offset: 5px; }
+.formFrame { padding: clamp(26px, 3vw, 44px); color: var(--ink); }
+.contact :global(.brackets)::before { --c: var(--wood-light); }
+.formFrame :focus-visible { outline-color: var(--vermilion); }
+.fields { display: flex; flex-direction: column; gap: 18px; }
 .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .fields label, .optional summary { font-size: 15px; font-weight: 660; }
 .fields label > span { color: var(--muted); font-weight: 470; font-size: 14px; }
 .fields input:not([type=checkbox]), .fields textarea, .fields select {
   display: block;
   width: 100%;
-  padding: 12px 14px;
   margin-top: 7px;
+  padding: 12px 14px;
   color: var(--ink);
-  background: #f9f6f0;
-  border: 1px solid #ebe5d9;
-  border-radius: 12px;
+  background: #fff;
+  border: 1px solid #d3c6b0;
+  border-radius: 2px;
   font-size: 16px;
   font-weight: 480;
+  transition: border-color .2s;
 }
+.fields input:not([type=checkbox]):focus, .fields textarea:focus, .fields select:focus { border-color: var(--wood); }
 .fields textarea { resize: vertical; min-height: 94px; }
-.fields input::placeholder, .fields textarea::placeholder { color: #73757d; }
+.fields input::placeholder, .fields textarea::placeholder { color: #6f6a62; }
 .optional { font-size: 15px; color: var(--muted); }
 .optional summary { padding-block: 5px; }
 .optional .pair { margin: 18px 0; }
-.checks { display: flex; gap: 10px 16px; flex-wrap: wrap; }
+.checks { display: flex; flex-wrap: wrap; gap: 10px 16px; }
 .checks label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
-.checks input { accent-color: var(--blue); width: 17px; height: 17px; }
+.checks input { width: 17px; height: 17px; accent-color: var(--vermilion); }
 .formWrap button, .formWrap a { font-size: 16px; }
-.hint, .error { color: var(--muted); margin-top: 14px; font-size: 14px; text-align: center; }
-.error { color: #be2424; }
+.formWrap :global(.btn) { width: 100%; min-height: 54px; }
+.hint, .error { margin-top: 14px; text-align: center; color: var(--muted); font-size: 14px; }
+.error { color: var(--vermilion-dark); }
 .result:focus { outline: none; }
-.result h3 { font-size: 26px; font-weight: 750; letter-spacing: -.04em; }
-.result p { color: var(--muted); line-height: 1.65; margin: 14px 0 22px; }
-.result pre { font: inherit; padding: 18px; background: var(--paper); border-radius: 12px; max-height: 280px; overflow: auto; white-space: pre-wrap; margin: 20px 0; }
-.copy, .edit { display: inline-flex; gap: 6px; align-items: center; padding-block: 10px; font-weight: 620; }
+.result h3 { font-family: var(--serif); font-size: 24px; font-weight: 700; }
+.result p { margin: 14px 0 22px; color: var(--muted); line-height: 1.65; }
+.result pre { max-height: 280px; margin: 20px 0; padding: 18px; overflow: auto; font: inherit; white-space: pre-wrap; background: var(--hanji); border: 1px solid var(--line); }
+.result :global(.btn) { width: auto; }
+.copy, .edit { display: inline-flex; align-items: center; gap: 6px; padding-block: 10px; font-weight: 620; }
 .copy { margin-left: 15px; }
 .edit { color: var(--muted); text-decoration: underline; text-underline-offset: 4px; }
-@media(max-width: 850px) {
+
+@media (max-width: 900px) {
   .faq, .layout { grid-template-columns: 100%; gap: 34px; }
-  .formWrap { width: min(100%, 590px); margin-inline: auto; }
+  .faq :global(.section-copy) { position: static; }
+  .formFrame { width: min(100%, 600px); margin-inline: auto; }
   .email { margin-top: 18px; font-size: 17px; }
-  .questions summary { padding-block: 21px; }
+  .questions summary { padding-block: 20px; }
   .questions p, .questions ul { font-size: 16px; }
+  .questions details[open] summary::before { left: -14px; width: 6px; height: 6px; margin-top: -3px; }
 }
-@media(max-width: 550px) {
-  .layout { gap: 22px; }
-  .email { margin-top: 12px; }
-  .formWrap { padding: 20px 18px; border-radius: 21px; }
+@media (max-width: 550px) {
+  .layout { gap: 26px; }
+  .formFrame { padding: 22px 18px; outline-offset: -6px; }
   .fields { gap: 12px; }
   .fields textarea { min-height: 72px; height: 72px; }
   .pair { gap: 10px; }
   .fields input:not([type=checkbox]), .fields textarea, .fields select { padding: 11px; }
-  .questions summary { font-size: 17px; }
+  .questions summary { font-size: 16.5px; }
   .result a, .result button { font-size: 14px; }
-  .result a { padding: 0 17px; min-height: 47px; }
   .hint { font-size: 13px; margin-top: 8px; }
 }

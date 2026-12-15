@@ -1,14 +1,28 @@
-export default function Brand() {
+/* 로고: ㅁ자 한옥 지붕을 위에서 내려다본 모양.
+   네 채가 마당을 감싸고, 모서리마다 추녀마루(대각선 틈), 바깥 변은 안으로 휜 처마 곡선.
+   가장 안쪽 안채(위쪽 채)만 주칠색 — 이야기 첫 장면에서 열리는 바로 그 지붕. */
+export const MARK_PATHS = {
+  anchae: "M4.3 3.5Q20 6.1 35.7 3.5L26.2 13H13.8Z",
+  wings: "M3.5 4.3Q6.1 20 3.5 35.7L13 26.2V13.8ZM36.5 4.3Q33.9 20 36.5 35.7L27 26.2V13.8ZM4.3 36.5Q20 33.9 35.7 36.5L26.2 27H13.8Z",
+  tiles: "M16.6 6.5V12.3M20 6.7V12.3M23.4 6.5V12.3",
+};
+
+export function LogoMark({ size = 34 }: { size?: number }) {
   return (
-    <a className="brand" href="#home" aria-label="anchaeai 처음으로">
-      {/* 처마 지붕 아래 대문 → 중문 → 불 켜진 안채 */}
-      <svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true">
-        <rect x="1" y="2" width="38" height="36" rx="12" fill="var(--blue)" />
-        <path d="M4.5 12Q11 13 14 7.5H26Q29 13 35.5 12Q31 16 27 16H13Q9 16 4.5 12Z" fill="var(--paper)" />
-        <path d="M8.5 32V19.5H31.5V32M14 32V24H26V32" fill="none" stroke="var(--paper)" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
-        <rect x="17.5" y="27" width="5" height="6.4" rx="1" fill="#e9a93c" />
-      </svg>
-      <span>anchae<em>ai</em></span>
+    <svg className="logo-mark" width={size} height={size} viewBox="0 0 40 40" aria-hidden="true">
+      <path d={MARK_PATHS.wings} fill="currentColor" />
+      <path d={MARK_PATHS.anchae} style={{ fill: "var(--vermilion)" }} />
+      <path d={MARK_PATHS.tiles} stroke="#000" strokeOpacity=".22" strokeWidth=".7" />
+    </svg>
+  );
+}
+
+export default function Brand({ href = "#home" }: { href?: string }) {
+  return (
+    <a className="brand" href={href} aria-label="안채 anchaeai 처음으로">
+      <LogoMark />
+      <span className="brand-ko">안채</span>
+      <span className="brand-en">anchaeai</span>
     </a>
   );
 }
