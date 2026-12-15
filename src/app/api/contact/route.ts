@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { CONTACT_EMAIL } from "@/data/siteData";
 
 export interface ContactPayload {
   name: string;
@@ -10,8 +11,6 @@ export interface ContactPayload {
   message: string;
 }
 
-const CONTACT_RECIPIENT = "hyunsung213312@gmail.com";
-
 export async function POST(request: Request) {
   try {
     const body = (await request.json()) as Partial<ContactPayload>;
@@ -19,8 +18,8 @@ export async function POST(request: Request) {
     const name = (body.name ?? "").trim();
     const company = (body.company ?? "").trim();
     const email = (body.email ?? "").trim();
-    const teamSize = (body.teamSize ?? "10~30인").trim();
-    const docVolume = (body.docVolume ?? "50GB 이하").trim();
+    const teamSize = (body.teamSize ?? "").trim() || "미정";
+    const docVolume = (body.docVolume ?? "").trim() || "미정";
     const formats = Array.isArray(body.formats)
       ? body.formats.filter((item): item is string => typeof item === "string").slice(0, 8)
       : [];
@@ -48,29 +47,31 @@ export async function POST(request: Request) {
       `회신 이메일: ${email}`,
       `예상 사용 인원: ${teamSize}`,
       `보유 문서 규모: ${docVolume}`,
-      `주요 문서 포맷: ${formats.length > 0 ? formats.join(", ") : "일반 오피스 문서"}`,
+      `주요 문서 포맷: ${formats.length > 0 ? formats.join(", ") : "미정"}`,
       "",
       "[문의 내용]",
       message || "(별도 내용 없음 — 무료 파일럿/시연 상담 희망)",
     ].join("\n");
 
-    // Optional webhook forward (e.g. Slack/Discord/Resend) when configured in Vercel Env
+    // Without a successful webhook response the visitor needs the mail draft.
     const webhookUrl = process.env.CONTACT_WEBHOOK_URL;
+    let delivered = false;
     if (webhookUrl) {
-      await fetch(webhookUrl, {
+      const response = await fetch(webhookUrl, {
+        signal: AbortSignal.timeout(8000),
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           text: `${subject}\n\n${summaryText}`,
         }),
-      }).catch(() => {
-        // Non-blocking fallback so user still receives ready-to-send summary
-      });
+      }).catch(() => null);
+      delivered = response?.ok ?? false;
     }
 
     return NextResponse.json({
       ok: true,
-      recipient: CONTACT_RECIPIENT,
+      delivered,
+      recipient: CONTACT_EMAIL,
       subject,
       summaryText,
     });

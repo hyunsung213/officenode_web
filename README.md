@@ -1,32 +1,41 @@
-# OfficeNode AI — 공식 소개 웹사이트
+# OfficeNode AI 소개 사이트
 
-외부 클라우드 전송 0 Byte · 사내 유휴 PC 분산 색인 기반 폐쇄망 사내 문서 검색 AI **OfficeNode AI**의 공식 소개 랜딩 페이지(Next.js App Router + TypeScript + Tailwind CSS v4)입니다.
-
-## 주요 구성
-- **단일 플래그십 랜딩(`/`)**: Hero + 4대 실측 지표 → 현장의 2대 벽 & 3자 구조 비교 → **인터랙티브 사내 검색·원문 형광펜·RBAC 체험관** → 6대 핵심 엔진 Bento → **유휴 자원 유동 분산 & 0.25초 업무 양보 시뮬레이터** → 502GB·4,422만 벡터 실측 벤치마크 → 규모별 사양 가이드·1시간 오프라인 설치 흐름·직급별 실무 시나리오 → FAQ 및 무료 파일럿 문의(`hyunsung213312@gmail.com`)
-- **가격표 비노출**: 도입 규모별 하드웨어 사양 가이드 및 무료 파일럿/시연 문의 중심으로 구성
-- **서울 리전(`icn1`) Vercel 최적화**: `vercel.json`, 동적 OpenGraph 카드(`opengraph-image.tsx`), `sitemap.ts`, `robots.ts` 포함
+Next.js App Router와 TypeScript로 만든 한글 제품 소개·문의 페이지입니다. 기존 사무실 PC를 활용하는 온프레미스 문서 AI를 소개합니다.
 
 ## 로컬 실행
+
 ```bash
-npm install
+npm ci
 npm run dev
-# http://localhost:3000
 ```
 
-## 프로덕션 빌드 검증
+기본 접속 주소는 [localhost:3000](http://localhost:3000)입니다. 글꼴과 이미지 모두 사이트에서 제공합니다.
+
+## 페이지 구성
+
+- 첫 화면의 세 장면은 5초마다 바뀝니다. 일시정지와 재생 버튼이 있으며 좌우 버튼, 방향키, 가로 스와이프로 직접 넘겨도 됩니다. 동작 줄이기를 사용하면 일시정지 상태로 시작합니다.
+- 각 섹션은 상단 메뉴 아래에 맞춰 정렬됩니다. 펼친 답변과 문의 양식이 화면을 넘으면 그 안에서 계속 스크롤할 수 있습니다.
+- `#fluid-compute`는 업무 중, 점심시간, 퇴근 후의 분산 처리와 업무 재개에 따른 작업 이관을 보여줍니다.
+- `#simulator`는 사내 문서 검색 예시입니다. 질문을 고른 뒤 출처를 눌러 원문을 읽거나, 열람 권한을 바꿔 연봉표에 대한 답변을 비교할 수 있습니다.
+- `#faq`에는 사양, 폐쇄망, 지원 문서, 권한과 시험 환경을 정리했습니다.
+- `#contact`에서 이메일로 바로 문의하거나 회사 정보를 담은 문의서를 작성할 수 있습니다.
+
+검색 결과와 작업 이관은 브라우저에서 실행하는 예시입니다. 실제 고객 문서나 OfficeNode AI 서버에 연결하지 않습니다. 예시 문구, FAQ, 수신 이메일은 `src/data/siteData.ts`에서 관리합니다.
+
+## 문의 처리
+
+`POST /api/contact`는 성함과 이메일을 확인하고 메일 제목과 본문을 만듭니다. 선택 정보는 회사명, 사용 인원, 문서 규모, 파일 형식, 문의 내용입니다.
+
+- `CONTACT_WEBHOOK_URL`을 설정하면 서버가 해당 주소에 `{"text":"…"}` 형태로 문의 내용을 전달합니다. HTTP 2xx 응답을 받으면 접수 화면을 표시합니다.
+- 웹훅이 없거나 전송에 실패한 경우에는 메일 앱 링크와 복사 가능한 초안을 제공합니다. 이 경우 방문자가 메일 앱에서 전송을 완료해야 합니다.
+- `NEXT_PUBLIC_SITE_URL`은 공유 주소, 사이트맵과 robots 설정에 사용합니다. 기본 주소는 [officenode-web.vercel.app](https://officenode-web.vercel.app)입니다.
+
+## 검증
+
 ```bash
-npx tsc --noEmit
 npm run lint
+npx tsc --noEmit
 npm run build
 ```
 
-## GitHub Push & Vercel 배포 가이드
-1. GitHub에서 새 빈 저장소(예: `officenode-web`)를 생성합니다 (README/gitignore 체크 해제).
-2. 아래 명령으로 원격 연결 후 Push합니다:
-   ```bash
-   git remote add origin https://github.com/hyunsung213/officenode-web.git
-   git push -u origin main
-   ```
-3. [Vercel](https://vercel.com/new)에서 방금 올린 GitHub 저장소를 **Import** → **Deploy** 클릭하면 서울 리전(`icn1`)으로 자동 빌드·HTTPS 배포됩니다.
-4. *(선택)* 배포 후 도메인이 확정되면 Vercel Environment Variables에 `NEXT_PUBLIC_SITE_URL`을 등록하고, 실시간 슬랙/웹훅 알림을 원하면 `CONTACT_WEBHOOK_URL`을 추가할 수 있습니다.
+Vercel 리전 설정은 `vercel.json`에 있습니다. 카카오톡 등에서 보이는 공유 이미지는 `src/app/opengraph-image.png`입니다.

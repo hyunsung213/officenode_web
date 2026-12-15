@@ -1,0 +1,82 @@
+.faq, .layout {
+  display: grid;
+  grid-template-columns: 37% 56%;
+  justify-content: space-between;
+}
+.questions { border-top: 1.5px solid var(--ink); }
+.questions details { border-bottom: 1px solid var(--line); }
+.questions summary, .optional summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  list-style: none;
+}
+.questions summary { padding: 24px 0; font-size: clamp(18px, 1.45vw, 22px); font-weight: 650; }
+.questions summary::-webkit-details-marker, .optional summary::-webkit-details-marker { display: none; }
+.questions summary:hover, .questions details[open] summary { color: var(--blue); }
+.questions svg, .optional svg { flex-shrink: 0; transition: transform .3s; }
+.questions details[open] svg, .optional[open] svg { transform: rotate(180deg); }
+.questions p, .questions ul { padding: 0 22px 24px 0; line-height: 1.72; color: var(--muted); font-size: 17px; }
+.questions ul { list-style: disc; padding-left: 20px; }
+.questions li + li { margin-top: 10px; }
+
+.contact { background: linear-gradient(115deg, #cee8ff 0%, #ebf6ff 100%); }
+.layout { align-items: center; grid-template-columns: 39% 51%; }
+.email { display: inline-flex; align-items: center; gap: 8px; color: #0b4bdc; font-weight: 670; font-size: 19px; margin-top: 28px; }
+.email:hover { text-decoration: underline; }
+.formWrap { background: white; border-radius: 28px; padding: clamp(26px, 3.15vw, 48px); box-shadow: 0 18px 55px #2c60850c; }
+.fields { display: flex; flex-direction: column; gap: 20px; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.fields label, .optional summary { font-size: 15px; font-weight: 660; }
+.fields label > span { color: var(--muted); font-weight: 470; font-size: 14px; }
+.fields input:not([type=checkbox]), .fields textarea, .fields select {
+  display: block;
+  width: 100%;
+  padding: 12px 14px;
+  margin-top: 7px;
+  color: var(--ink);
+  background: #f5f7fb;
+  border: 1px solid #e9eef5;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 480;
+}
+.fields textarea { resize: vertical; min-height: 94px; }
+.fields input::placeholder, .fields textarea::placeholder { color: #768192; }
+.optional { font-size: 15px; color: var(--muted); }
+.optional summary { padding-block: 5px; }
+.optional .pair { margin: 18px 0; }
+.checks { display: flex; gap: 10px 16px; flex-wrap: wrap; }
+.checks label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.checks input { accent-color: var(--blue); width: 17px; height: 17px; }
+.formWrap button, .formWrap a { font-size: 16px; }
+.hint, .error { color: var(--muted); margin-top: 14px; font-size: 14px; text-align: center; }
+.error { color: #be2424; }
+.result:focus { outline: none; }
+.result h3 { font-size: 26px; font-weight: 750; letter-spacing: -.04em; }
+.result p { color: var(--muted); line-height: 1.65; margin: 14px 0 22px; }
+.result pre { font: inherit; padding: 18px; background: #f5f8fc; border-radius: 12px; max-height: 280px; overflow: auto; white-space: pre-wrap; margin: 20px 0; }
+.copy, .edit { display: inline-flex; gap: 6px; align-items: center; padding-block: 10px; font-weight: 620; }
+.copy { margin-left: 15px; }
+.edit { color: var(--muted); text-decoration: underline; text-underline-offset: 4px; }
+@media(max-width: 850px) {
+  .faq, .layout { grid-template-columns: 100%; gap: 34px; }
+  .formWrap { width: min(100%, 590px); margin-inline: auto; }
+  .email { margin-top: 18px; font-size: 17px; }
+  .questions summary { padding-block: 21px; }
+  .questions p, .questions ul { font-size: 16px; }
+}
+@media(max-width: 550px) {
+  .layout { gap: 22px; }
+  .email { margin-top: 12px; }
+  .formWrap { padding: 20px 18px; border-radius: 21px; }
+  .fields { gap: 12px; }
+  .fields textarea { min-height: 72px; height: 72px; }
+  .pair { gap: 10px; }
+  .fields input:not([type=checkbox]), .fields textarea, .fields select { padding: 11px; }
+  .questions summary { font-size: 17px; }
+  .result a, .result button { font-size: 14px; }
+  .result a { padding: 0 17px; min-height: 47px; }
+  .hint { font-size: 13px; margin-top: 8px; }
+}
