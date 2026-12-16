@@ -152,6 +152,10 @@ em { font-style: normal; color: var(--accent); }
 .footer .icon-btn:hover { background: #1a1a1a; }
 .site-foot :focus-visible { outline-color: var(--accent-on-dark); }
 
+/* 큰 화면에서는 컨테이너를 넓혀 메뉴·히어로·모든 섹션·바닥글이 함께 넓어진다 (1600px 미만은 그대로) */
+@media (min-width: 1600px) {
+  :root { --max: 1440px; --gutter: 48px; }
+}
 @media (max-width: 900px) {
   :root { --nav-h: 60px; --gutter: 20px; }
   .contact-link { order: 0; margin-left: auto; }

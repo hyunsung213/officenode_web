@@ -19,8 +19,8 @@ const STEP_CENTER = [0.34, 0.54, 0.72, 0.92];
 const INTRO: Rect = [0, 436, 1000, 484];
 const INTRO_NARROW: Rect = [110, 440, 780, 462];
 const WHOLE: Rect = [24, 24, 1112, 892];
-const OFFICE: Rect = [40, 40, 920, 850];
-const ASK: Rect = [70, 90, 760, 770];
+const OFFICE: Rect = [24, 24, 952, 868];
+const ASK: Rect = [60, 110, 700, 690]; // 창(5:4) 안에서 862×690 — 대지 판(892×812) 안에 들어가는 크기
 const CAMERA: [number, Rect, "intro" | "plan"][] = [
   [0, INTRO, "intro"], [0.08, INTRO, "intro"],
   [0.27, WHOLE, "plan"], [0.41, WHOLE, "plan"],
@@ -33,6 +33,17 @@ const INTRO_REGION: Record<"wide" | "narrow", Region> = {
   wide: [0.02, 0.41, 0.98, 0.95],
   narrow: [-0.06, 0.42, 1.06, 0.89],
 };
+
+// 평면도 대지 판(경계선 안쪽). 창 안에 보이는 범위가 이 판의 가장자리를 얇게 걸치지 않도록 카메라를 맞춘다.
+const PLATE = [54, 54, 946, 866];
+const MARGIN = 40;
+// 한 축에서: 판보다 좁게 보이면 판 안에 가두고, 판+여백보다 넓으면 양쪽 여백을 남기고, 그 사이면 가운데 둔다.
+function settle(lo: number, size: number, pLo: number, pHi: number) {
+  const plate = pHi - pLo;
+  if (size <= plate) return Math.min(Math.max(lo, pLo), pHi - size);
+  if (size >= plate + 2 * MARGIN) return Math.min(Math.max(lo, pHi + MARGIN - size), pLo - MARGIN);
+  return (pLo + pHi - size) / 2;
+}
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 const smooth = (a: number, b: number, v: number) => {
@@ -121,7 +132,20 @@ export default function HanokStory() {
         frame[1] = Math.min(elevTop, planTop);
         frame[3] = bottom - frame[1];
       }
-      return viewBox(frame, mix(regions[r0], regions[r1], t), W, H);
+      const region = mix(regions[r0], regions[r1], t);
+      if (i >= 2) {
+        // 창 본문에 실제로 보이는 세계 범위를 구해 대지 판 기준으로 맞춘다 (왼쪽 회색 띠 같은 잘린 가장자리 방지)
+        const rw = (region[2] - region[0]) * W;
+        const rh = (region[3] - region[1]) * H;
+        const k = Math.min(rw / frame[2], rh / frame[3]);
+        const sw = rw / k;
+        const sh = rh / k;
+        const cx = settle(frame[0] + frame[2] / 2 - sw / 2, sw, PLATE[0], PLATE[2]) + sw / 2;
+        const cy = settle(frame[1] + frame[3] / 2 - sh / 2, sh, PLATE[1], PLATE[3]) + sh / 2;
+        frame[0] = cx - frame[2] / 2;
+        frame[1] = cy - frame[3] / 2;
+      }
+      return viewBox(frame, region, W, H);
     }
 
     function draw(p: number) {
@@ -257,9 +281,18 @@ export default function HanokStory() {
     narrowQuery.addEventListener("change", redraw);
     redraw();
     if (reduced) office.settleStatic();
-    document.fonts?.ready.then(redraw);
+    // 첫 측정이 끝나기 전에는 그림을 숨긴다: 서버가 그린 임시 viewBox(무대 전체 맞춤)로 한옥이 크게 보였다가
+    // 줄어드는 일을 막는다. 글꼴이 자리 잡은 뒤(늦어도 1초) 한 번 재고 나서 나타나며, 그 뒤 글꼴이 바뀌어도 다시 재지 않는다.
+    let disposed = false;
+    Promise.race([document.fonts?.ready, new Promise((done) => setTimeout(done, 1000))]).then(() => {
+      if (disposed) return;
+      redraw();
+      draw(target());
+      stage.setAttribute("data-ready", "");
+    });
 
     return () => {
+      disposed = true;
       cancelAnimationFrame(raf);
       resize.disconnect();
       seen.disconnect();

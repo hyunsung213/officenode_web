@@ -52,7 +52,7 @@ const WALLS = [
 const BOUNDARY = "M470 872H60Q48 872 48 860V60Q48 48 60 48H940Q952 48 952 60V860Q952 872 940 872H530";
 
 const P = {
-  ground: "#efefef", floor: "#ffffff", wall: "#27272a", furniture: "#ececec", edge: "#d4d4d4",
+  ground: "#ffffff", floor: "#ffffff", wall: "#27272a", furniture: "#ececec", edge: "#d4d4d4",
   lawn: "#e2ebdf", tree: "#c6d8c0", treeDark: "#afc8a8", label: "#8a8a8a", accent: "#2f5bea",
 };
 
@@ -343,7 +343,7 @@ function Plan() {
       <Label x={775} y={498}>업무 공간</Label>
       <Label x={295} y={832}>업무 공간</Label>
       <Label x={705} y={832}>업무 공간</Label>
-      <Label x={500} y={896}>입구</Label>
+      <Label x={500} y={848}>입구</Label>
 
       {/* 1단계: 흩어진 문서, 막힌 외부 AI와 전용 서버 */}
       <g className={styles.docs}>
